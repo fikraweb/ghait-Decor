@@ -69,10 +69,59 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
   background: linear-gradient(115deg, transparent 42%, #fff5c4 49%, #fffdf4 51%, transparent 58%) 100% 0 / 260% 100% no-repeat;
   animation: gold-reflection .85s .92s ease-in-out both;
 }
-.hero-services { display: grid; margin: clamp(1rem, 2.4vw, 1.65rem) 0 0; padding: 0; list-style: none; color: #3e2f22; animation: enter .65s .16s var(--ease) both }
-.hero-services li[lang="en"] { margin-bottom: .55rem; color: #624625; font-size: clamp(.95rem, 1.45vw, 1.15rem) }
-.hero-services li[lang="ar"] { font: 500 clamp(1rem, 1.5vw, 1.2rem)/1.6 "Noto Sans Arabic", Tahoma, sans-serif }
-.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: 1.4rem; animation: enter .65s .23s var(--ease) both }
+.hero-services {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .1rem;
+  width: min(100%, 34rem);
+  margin: clamp(.5rem, 1.4vw, 1rem) 0 0;
+  padding: 1.15rem .3rem 0;
+  list-style: none;
+  color: #38271b;
+}
+.hero-services::before, .hero-services::after {
+  position: absolute;
+  content: "";
+}
+.hero-services::before {
+  top: .16rem;
+  width: min(43%, 9rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a47a3b 40%, #a47a3b 60%, transparent);
+  animation: services-rule .65s .27s var(--ease) both;
+}
+.hero-services::after {
+  top: 0;
+  width: 6px;
+  height: 6px;
+  background: #a47a3b;
+  rotate: 45deg;
+  animation: enter .5s .3s var(--ease) both;
+}
+.hero-services li { animation: service-reveal .68s var(--ease) both }
+.hero-services li[lang="en"] {
+  margin-bottom: .5rem;
+  color: #68491f;
+  font: 700 clamp(.98rem, 1.65vw, 1.22rem)/1.35 var(--display);
+  letter-spacing: .015em;
+  animation-delay: .34s;
+}
+.hero-services li[lang="ar"] {
+  font: 700 clamp(1.04rem, 2.05vw, 1.58rem)/1.62 "Noto Sans Arabic", Tahoma, sans-serif;
+  text-wrap: balance;
+  animation-delay: .41s;
+}
+.hero-services li[lang="ar"] + li { animation-delay: .48s }
+@keyframes services-rule {
+  from { opacity: 0; transform: scaleX(.12) }
+  to { opacity: 1; transform: scaleX(1) }
+}
+@keyframes service-reveal {
+  from { opacity: .2; clip-path: inset(0 0 75% 0); transform: translateY(.4em) }
+  to { opacity: 1; clip-path: inset(0); transform: none }
+}
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: 1.4rem; animation: enter .65s .52s var(--ease) both }
 @keyframes emblem-turn {
   from { opacity: 0; transform: rotateY(-48deg) rotateX(13deg) translateY(18px) }
   to { opacity: 1; transform: none }
