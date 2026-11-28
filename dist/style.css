@@ -114,7 +114,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .hero-shortcuts a + a { border-left: 1px solid #c99e63 }
 .hero-shortcuts a:hover { text-decoration: underline }
 .hero-shortcuts svg { width: 29px; height: 29px; flex-shrink: 0; fill: none; stroke: #8a5118; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round }
-.services-arabic { list-style: none; margin: .8rem 0 0; padding: 0; text-align: start; font: 700 1rem/1.65 "Noto Sans Arabic", Tahoma, sans-serif; color: #5d4225 }
+
 @keyframes emblem-turn {
   from { opacity: 0; transform: rotateY(-48deg) rotateX(13deg) translateY(18px) }
   to { opacity: 1; transform: none }
@@ -158,9 +158,39 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .product-actions .button { padding-inline: .85rem; text-align: center }
 .services-section, .project, .faq { padding-block: clamp(3rem, 7vw, 6.5rem); scroll-margin-top: 1rem }
 .services-section { background: #fffaf1 }
-.services-heading { max-width: 38rem; margin-bottom: clamp(1.25rem, 3vw, 2.2rem) }
+.services-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(1rem, 4vw, 3.5rem);
+  align-items: end;
+  margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+}
+.services-intro { max-width: 39rem }
+.services-intro h2::after {
+  display: block;
+  width: 2.75rem;
+  height: 2px;
+  margin-top: .65rem;
+  background: #b58341;
+  content: "";
+}
+.services-arabic {
+  display: grid;
+  justify-self: end;
+  gap: .22rem;
+  max-width: 100%;
+  margin: 0;
+  padding: .8rem clamp(.85rem, 2vw, 1.3rem);
+  border-inline-start: 2px solid #b58341;
+  border-radius: .45rem;
+  background: #eee1cb91;
+  list-style: none;
+  text-align: start;
+  font: 700 clamp(1rem, 1.6vw, 1.3rem)/1.7 "Noto Sans Arabic", Tahoma, sans-serif;
+  color: #49311a;
+}
 .services-heading h2, .project h2, .faq h2 { font-size: clamp(2.15rem, 4.45vw, 4.1rem); line-height: 1.04; letter-spacing: -.045em }
-.services-heading p, .project-intro p { margin-top: .85rem; color: var(--muted) }
+.services-intro p, .project-intro p { margin-top: .75rem; color: var(--muted); text-wrap: pretty }
 .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 1.5rem) }
 .service-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: var(--white) }
 .service-card img { width: 100%; height: auto; aspect-ratio: 5/4; object-fit: cover; background: #e8dac4 }
@@ -185,6 +215,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .faq-list details[open] summary::after { content: "−" }
 .faq-list p { padding-bottom: 1rem }
 @media (max-width: 760px) {
+  .services-heading { grid-template-columns: minmax(0, 1fr); gap: .95rem }
+  .services-arabic { justify-self: stretch; padding-block: .6rem; font-size: clamp(1rem, 4vw, 1.18rem) }
   .services-grid { grid-template-columns: minmax(0, 1fr) }
   .service-card { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) }
   .service-card img { height: 100%; min-height: 10rem; aspect-ratio: auto }
