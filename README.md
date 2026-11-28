@@ -5,7 +5,7 @@ Site vitrine, catalogue et panier WhatsApp. L’administration se trouve à `/ad
 ## Activer l’administration sur Cloudflare Pages
 
 1. Dans Cloudflare, créez une base **D1** nommée `ghaith-decor`.
-2. Exécutez `db/schema.sql` sur cette base. Le fichier crée les tables et ajoute les sept produits d’origine. Il peut être rejoué sans écraser les modifications. Avec Wrangler connecté, la commande est `npx wrangler d1 execute ghaith-decor --remote --file db/schema.sql`.
+2. Le premier accès avec le bon mot de passe initialise une base vide et ajoute les sept produits d’origine. Pour initialiser la base avant la connexion, vous pouvez exécuter `db/schema.sql`. Le fichier peut être rejoué sans écraser les modifications. Avec Wrangler connecté, la commande est `npx wrangler d1 execute ghaith-decor --remote --file db/schema.sql`.
 3. Dans le projet **Pages** relié à ce dépôt, sous **Settings → Bindings**, ajoutez une liaison **D1 database** appelée `DB` qui pointe vers cette base. Utilisez une base distincte pour les aperçus si vous configurez le même accès en Preview.
 4. Sous **Settings → Variables and Secrets**, ajoutez un secret **Production** nommé `ADMIN_PASSWORD` et donnez-lui une phrase de passe privée, longue et unique. Gardez cette valeur hors de Git. Un changement de mot de passe invalide les sessions précédentes.
 5. Relancez un déploiement Git de `main`. La racine du projet reste celle du dépôt, le répertoire publié reste `dist` et aucune commande de build n’est nécessaire. Cloudflare compile les fonctions depuis `functions/` à la racine.

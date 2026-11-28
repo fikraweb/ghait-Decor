@@ -1,3 +1,5 @@
+import { schema } from '../api-schema.js';
+
 const categories = { niches: 'Niches', 'salle-de-bain': 'Salle de bain', accessoires: 'Accessoires' };
 const statuses = ['nouvelle', 'contactee', 'confirmee', 'cloturee'];
 const defaults = {
@@ -123,6 +125,25 @@ async function readBody(request) {
   }
 }
 
+async function prepareLoginLimits(db, request, password) {
+  try {
+    return await rateLimit(db, request, password, 'login', 8, 900);
+  } catch (error) {
+    if (!/no such table:\s*(?:main\.)?limits\b/i.test(String(error?.message))) throw error;
+    await db.prepare(schema.find(statement => statement.startsWith('CREATE TABLE IF NOT EXISTS limits'))).run();
+    return rateLimit(db, request, password, 'login', 8, 900);
+  }
+}
+
+async function initializeDatabase(db) {
+  const expected = ['products', 'settings', 'visits', 'requests', 'limits'];
+  const { results } = await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
+  const names = new Set(results.map(row => row.name));
+  if (expected.every(name => names.has(name)) &&
+      await db.prepare('SELECT 1 FROM products LIMIT 1').first()) return;
+  await db.batch(schema.map(statement => db.prepare(statement)));
+}
+
 async function handle({ request, env, waitUntil }) {
   const { DB: db, ADMIN_PASSWORD: password } = env;
   const { pathname, origin, searchParams } = new URL(request.url);
@@ -172,14 +193,15 @@ async function handle({ request, env, waitUntil }) {
   if (!pathname.startsWith('/api/admin/')) return json({ error: 'Page introuvable.' }, 404);
   if (!password) return json({ error: 'Mot de passe administrateur non configuré.' }, 503);
   if (pathname === '/api/admin/login' && method === 'POST') {
-    if (!await rateLimit(db, request, password, 'login', 8, 900)) {
+    if (!await prepareLoginLimits(db, request, password)) {
       return json({ error: 'Trop de tentatives. Réessayez dans 15 minutes.' }, 429, { 'Retry-After': '900' });
     }
-    waitUntil(db.prepare('DELETE FROM limits WHERE expires < ?').bind(Math.floor(Date.now() / 1000) - 86400).run());
     const body = await readBody(request);
     const supplied = typeof body?.password === 'string' ? body.password.slice(0, 1024) : '';
     const [actual, expected] = await Promise.all([hmac(password, 'login:' + supplied), hmac(password, 'login:' + password)]);
     if (!sameDigest(actual, expected)) return json({ error: 'Mot de passe incorrect.' }, 401);
+    await initializeDatabase(db);
+    waitUntil(db.prepare('DELETE FROM limits WHERE expires < ?').bind(Math.floor(Date.now() / 1000) - 86400).run());
     const lifespan = 8 * 3600;
     const payload = `${Math.floor(Date.now() / 1000) + lifespan}.${crypto.randomUUID()}`;
     const signature = await hmac(password, 'session:' + payload);
@@ -242,7 +264,12 @@ async function handle({ request, env, waitUntil }) {
 export async function onRequest(context) {
   try {
     return await handle(context);
-  } catch {
+  } catch (error) {
+    const admin = new URL(context.request.url).pathname.startsWith('/api/admin/');
+    if (admin && /no such table/i.test(String(error?.message))) {
+      return json({ error: 'Les tables D1 sont absentes. Reconnectez-vous pour initialiser la base liée à DB.' }, 503);
+    }
+    console.error('Ghaith Decor API:', error?.message || 'Erreur inconnue');
     return json({ error: 'Service indisponible. Vérifiez la configuration de la base de données.' }, 503);
   }
 }
