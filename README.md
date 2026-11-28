@@ -15,7 +15,7 @@ Site vitrine, catalogue et panier WhatsApp. L’administration se trouve à `/ad
 
 - **Statistiques** présente les pages vues sur les 30 derniers jours, les demandes par statut, les produits visibles et les produits les plus demandés. Une ouverture de la boutique compte comme une page vue, pas comme un visiteur unique. La collecte commence à l’activation de D1.
 - **Demandes** conserve le panier et les coordonnées lorsque le site enregistre la confirmation. Le client ouvre ensuite WhatsApp pour envoyer son message. Le site ne reçoit pas de confirmation de livraison de WhatsApp et n’importe pas les anciennes conversations.
-- **Produits** permet de créer, modifier ou masquer des fiches. La photo utilise un chemin existant dans `dist/assets` ou une URL HTTPS publique. Les fiches masquées restent disponibles pour l’administration.
+- **Produits** permet de créer, modifier ou masquer des fiches. La photo se choisit dans les fichiers de votre appareil (JPEG, PNG ou WebP). Elle est optimisée en WebP et conservée dans D1. Les fiches masquées restent disponibles pour l’administration.
 - **Paramètres** change le nom, la localisation, le numéro international, Instagram et les trois lignes de services. Le mot de passe se gère dans Cloudflare.
 
 Le catalogue d’origine et le lien WhatsApp restent disponibles si l’API n’est pas configurée ou si la configuration publique ne peut pas être chargée. Les confirmations effectuées dans ce mode ne sont pas enregistrées dans le tableau de bord.

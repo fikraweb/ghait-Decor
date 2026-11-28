@@ -1,6 +1,7 @@
 // Mirrors db/schema.sql for first-login setup on Cloudflare Pages.
 export const schema = [
   "CREATE TABLE IF NOT EXISTS products (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  data TEXT NOT NULL,\n  active INTEGER NOT NULL DEFAULT 1\n)",
+  "CREATE TABLE IF NOT EXISTS product_images (id TEXT PRIMARY KEY, bytes BLOB NOT NULL)",
   "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)",
   "CREATE TABLE IF NOT EXISTS requests (\n  id TEXT PRIMARY KEY,\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\n  status TEXT NOT NULL DEFAULT 'nouvelle',\n  data TEXT NOT NULL\n)",

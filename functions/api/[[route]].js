@@ -75,18 +75,11 @@ async function products(db, activeOnly = false) {
   return results.map(row => ({ ...JSON.parse(row.data), id: row.id, active: Boolean(row.active) }));
 }
 
-function parseProduct(body) {
+function parseProduct(body, image) {
   const name = clean(body.name, 100);
   const type = clean(body.type, 35);
-  const image = clean(body.image, 400);
   const price = body.price;
-  const localImage = /^assets\/[a-z0-9_-]+\.(webp|png|jpe?g)$/i.test(image);
-  let remoteImage = false;
-  try {
-    const url = new URL(image);
-    remoteImage = url.protocol === 'https:' && !url.username && !url.password;
-  } catch {}
-  if (!name || !Object.hasOwn(categories, type) || !(localImage || remoteImage) ||
+  if (!name || !Object.hasOwn(categories, type) || !image ||
       (price !== null && (!Number.isInteger(price) || price < 0 || price > 100000))) return null;
   return {
     name, type, label: categories[type], image, price,
@@ -96,7 +89,22 @@ function parseProduct(body) {
   };
 }
 
-async function readBody(request) {
+function decodePhoto(value) {
+  if (typeof value !== 'string' || value.length > 700_000) return null;
+  try {
+    const raw = atob(value);
+    if (raw.length < 24 || raw.length > 512_000 ||
+        raw.slice(0, 4) !== 'RIFF' || raw.slice(8, 12) !== 'WEBP' ||
+        !['VP8 ', 'VP8L', 'VP8X'].includes(raw.slice(12, 16))) return null;
+    const bytes = Uint8Array.from(raw, character => character.charCodeAt(0));
+    if (new DataView(bytes.buffer).getUint32(4, true) !== bytes.length - 8) return null;
+    return bytes.buffer;
+  } catch {
+    return null;
+  }
+}
+
+async function readBody(request, limit = 16_384) {
   const reader = request.body?.getReader();
   if (!reader) return null;
   const chunks = [];
@@ -105,7 +113,7 @@ async function readBody(request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.length;
-    if (size > 16_384) {
+    if (size > limit) {
       await reader.cancel();
       return null;
     }
@@ -136,7 +144,7 @@ async function prepareLoginLimits(db, request, password) {
 }
 
 async function initializeDatabase(db) {
-  const expected = ['products', 'settings', 'visits', 'requests', 'limits'];
+  const expected = ['products', 'product_images', 'settings', 'visits', 'requests', 'limits'];
   const { results } = await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
   const names = new Set(results.map(row => row.name));
   if (expected.every(name => names.has(name)) &&
@@ -150,6 +158,19 @@ async function handle({ request, env, waitUntil }) {
   const method = request.method;
   if (!db) return json({ error: 'Base de données non configurée.' }, 503);
   if (method !== 'GET' && request.headers.get('Origin') !== origin) return json({ error: 'Origine invalide.' }, 403);
+
+  const imageRequest = /^\/api\/product-images\/([\da-f-]{36})$/i.exec(pathname);
+  if (imageRequest && method === 'GET') {
+    const image = await db.prepare('SELECT bytes FROM product_images WHERE id=?').bind(imageRequest[1]).first();
+    if (!image) return json({ error: 'Photo introuvable.' }, 404);
+    return new Response(new Uint8Array(image.bytes), {
+      headers: {
+        'Content-Type': 'image/webp',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    });
+  }
 
   if (pathname === '/api/site' && method === 'GET') {
     const [catalogue, config] = await Promise.all([products(db, true), settings(db)]);
@@ -238,16 +259,35 @@ async function handle({ request, env, waitUntil }) {
   if (pathname === '/api/admin/products' && method === 'GET') return json({ products: await products(db) });
   const item = /^\/api\/admin\/products\/(\d+)$/.exec(pathname);
   if ((item && method === 'PUT') || (pathname === '/api/admin/products' && method === 'POST')) {
-    const body = await readBody(request);
-    const product = body && parseProduct(body);
-    if (!product || typeof body.active !== 'boolean') return json({ error: 'Vérifiez le nom, le prix, la catégorie et le chemin de la photo.' }, 400);
-    const data = JSON.stringify(product);
-    if (item) {
-      const result = await db.prepare('UPDATE products SET data=?,active=? WHERE id=?').bind(data, Number(body.active), Number(item[1])).run();
-      return result.meta.changes ? json({ ok: true }) : json({ error: 'Produit introuvable.' }, 404);
+    const body = await readBody(request, 720_000);
+    if (!body || typeof body.active !== 'boolean') return json({ error: 'Vérifiez les informations du produit.' }, 400);
+    const id = item ? Number(item[1]) : null;
+    const existing = item ? await db.prepare('SELECT data FROM products WHERE id=?').bind(id).first() : null;
+    if (item && !existing) return json({ error: 'Produit introuvable.' }, 404);
+    const bytes = body.photo ? decodePhoto(body.photo) : null;
+    if (body.photo && !bytes) return json({ error: 'La photo WebP est invalide ou trop volumineuse.' }, 400);
+    const imageId = bytes ? crypto.randomUUID() : null;
+    const image = imageId ? '/api/product-images/' + imageId : existing && JSON.parse(existing.data).image;
+    const product = parseProduct(body, image);
+    if (!product) return json({ error: 'Vérifiez le nom, le prix, la catégorie et la photo.' }, 400);
+    const statements = bytes
+      ? [
+          db.prepare(schema.find(statement => statement.startsWith('CREATE TABLE IF NOT EXISTS product_images'))),
+          db.prepare('INSERT INTO product_images (id,bytes) VALUES (?,?)').bind(imageId, bytes)
+        ]
+      : [];
+    if (item && bytes) {
+      statements.push(db.prepare(`DELETE FROM product_images WHERE id=(
+        SELECT substr(json_extract(data,'$.image'),21) FROM products
+        WHERE id=? AND json_extract(data,'$.image') LIKE '/api/product-images/%'
+      )`).bind(id));
     }
-    const result = await db.prepare('INSERT INTO products (data,active) VALUES (?,?)').bind(data, Number(body.active)).run();
-    return json({ id: result.meta.last_row_id }, 201);
+    const data = JSON.stringify(product);
+    statements.push(item
+      ? db.prepare('UPDATE products SET data=?,active=? WHERE id=?').bind(data, Number(body.active), id)
+      : db.prepare('INSERT INTO products (data,active) VALUES (?,?)').bind(data, Number(body.active)));
+    const results = await db.batch(statements);
+    return item ? json({ ok: true }) : json({ id: results.at(-1).meta.last_row_id }, 201);
   }
   if (pathname === '/api/admin/settings' && method === 'GET') return json(await settings(db));
   if (pathname === '/api/admin/settings' && method === 'PUT') {

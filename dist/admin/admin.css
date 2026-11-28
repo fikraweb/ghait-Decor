@@ -51,3 +51,27 @@
   .admin-metrics div { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .75rem }
   .admin-metrics dd { margin: 0 }
 }
+.admin-list .admin-product-summary {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  list-style: none;
+}
+.admin-product-summary::-webkit-details-marker { display: none }
+.admin-product-summary::after {
+  width: .5rem;
+  height: .5rem;
+  margin-right: .3rem;
+  border-right: 1px solid #755020;
+  border-bottom: 1px solid #755020;
+  transform: rotate(45deg);
+  content: "";
+}
+.admin-list details[open] .admin-product-summary::after { transform: rotate(225deg) }
+.admin-product-summary img, .admin-photo-preview { object-fit: cover; border-radius: .55rem; background: #f1e5cf }
+.admin-product-summary img { width: 64px; height: 64px }
+.admin-product-summary small { display: block; color: #755020; font-size: .85rem; font-weight: 500 }
+.admin-photo-field small { color: #654c2e; font-weight: 400 }
+.admin-photo-field input::file-selector-button { margin-right: .65rem; padding: .35rem .65rem; border: 0; border-radius: .4rem; background: #ead4ab; color: #3c2913; cursor: pointer }
+.admin-photo-preview { width: 120px; aspect-ratio: 1; margin-top: .3rem }
