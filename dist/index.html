@@ -11,26 +11,32 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Naskh+Arabic:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Naskh+Arabic:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="catalogue.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
-  <header class="header wrap">
-    <a class="brand" href="#" aria-label="Ghaith Decor, accueil"><img src="assets/logo.svg" alt="" width="31" height="44"><span><strong>GHAITH</strong> Decor<small lang="ar" dir="rtl">الجمال يبدأ من التفاصيل</small></span></a>
-    <nav aria-label="Navigation principale">
-      <a href="#catalogue">Catalogue</a>
-      <a class="instagram" href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">Instagram</a>
-    </nav>
-    <a class="button outline" href="https://wa.me/212666751297" target="_blank" rel="noopener"><span class="contact-label">Contact </span>WhatsApp</a>
+  <header class="site-header">
+    <div class="header wrap" lang="ar" dir="rtl">
+      <a class="header-brand" href="#" aria-label="غيث ديكور، الصفحة الرئيسية">
+        <img src="assets/logo.svg" alt="" width="31" height="44">
+        <span>غيث ديكور</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="#catalogue">الكتالوج</a>
+        <a href="#contact">التواصل</a>
+        <a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">إنستغرام</a>
+      </nav>
+      <a class="button header-whatsapp" href="https://wa.me/212666751297" target="_blank" rel="noopener">واتساب</a>
+    </div>
   </header>
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
       <div class="hero-stage">
-        <figure class="hero-photo hero-photo-left"><img src="assets/photo-4.webp" alt="Rangement mural blanc avec miroir" width="720" height="960"></figure>
+        <figure class="hero-photo"><img src="assets/photo-4.webp" alt="Rangement mural blanc avec miroir" width="720" height="960" fetchpriority="high"></figure>
         <div class="hero-lockup" data-enter>
-          <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="" width="184" height="250" fetchpriority="high"></div>
+          <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="" width="184" height="250"></div>
           <h1 id="hero-title"><strong>GHAITH</strong> <em>Decor</em></h1>
           <p class="hero-slogan" lang="ar" dir="rtl">الجمال يبدأ من التفاصيل</p>
           <ul class="hero-services" aria-label="Nos services">
@@ -38,9 +44,8 @@
             <li lang="ar" dir="rtl"><span aria-hidden="true">🖼️</span> ديكورات منزلية ومكتبية مبتكرة</li>
             <li lang="ar" dir="rtl"><span aria-hidden="true">💍</span> تجهيز منصات الحفلات والمناسبات</li>
           </ul>
-          <a class="button hero-action" href="#catalogue">Explorer le catalogue</a>
+          <a class="button hero-action" href="#catalogue" lang="ar" dir="rtl">تصفّح الكتالوج</a>
         </div>
-        <figure class="hero-photo hero-photo-right"><img src="assets/photo-2.webp" alt="Colonne à niches éclairée" width="1201" height="1600"></figure>
       </div>
     </section>
     <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
