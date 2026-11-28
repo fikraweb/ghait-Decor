@@ -148,7 +148,6 @@
         <p id="dialog-price" class="product-price"></p>
         <div class="product-actions">
           <button class="button primary" id="dialog-add" type="button">Ajouter au panier</button>
-          <a id="dialog-order" class="product-question" target="_blank" rel="noopener">Demander sur WhatsApp</a>
         </div>
       </div>
     </div>
@@ -159,7 +158,23 @@
     <p id="cart-empty">Votre panier est vide.</p>
     <ul id="cart-items"></ul>
     <p id="cart-summary" hidden></p>
-    <a id="cart-order" class="button primary" target="_blank" rel="noopener" hidden>Envoyer le panier sur WhatsApp</a>
+    <form class="cart-checkout" id="cart-checkout" hidden>
+      <h3>Vos coordonnées</h3>
+      <div class="cart-checkout-fields">
+        <label>Nom complet
+          <input name="customerName" autocomplete="name" maxlength="100" required>
+        </label>
+        <label>Téléphone
+          <input name="customerPhone" type="tel" autocomplete="tel" maxlength="24" aria-describedby="cart-phone-hint" required>
+          <small id="cart-phone-hint">Exemple : 06 00 00 00 00</small>
+        </label>
+        <label>Ville
+          <input name="customerCity" autocomplete="address-level2" maxlength="80" required>
+        </label>
+      </div>
+      <p id="cart-checkout-hint">Renseignez les trois champs pour confirmer votre demande.</p>
+      <button id="cart-order" class="button primary" type="submit" hidden>Confirmer et demander par WhatsApp</button>
+    </form>
   </dialog>
 </body>
 </html>

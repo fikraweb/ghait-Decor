@@ -15,7 +15,6 @@ const dialog = document.querySelector('#product-dialog');
 const dialogPhoto = document.querySelector('#dialog-photo');
 const dialogTitle = document.querySelector('#dialog-title');
 const dialogDetails = document.querySelector('#dialog-details');
-const dialogOrder = document.querySelector('#dialog-order');
 const dialogDescription = document.querySelector('#dialog-description');
 const dialogPrice = document.querySelector('#dialog-price');
 const dialogAdd = document.querySelector('#dialog-add');
@@ -27,6 +26,11 @@ const cartItems = document.querySelector('#cart-items');
 const cartEmpty = document.querySelector('#cart-empty');
 const cartSummary = document.querySelector('#cart-summary');
 const cartOrder = document.querySelector('#cart-order');
+const checkout = document.querySelector('#cart-checkout');
+const checkoutHint = document.querySelector('#cart-checkout-hint');
+const customerName = checkout.elements.namedItem('customerName');
+const customerPhone = checkout.elements.namedItem('customerPhone');
+const customerCity = checkout.elements.namedItem('customerCity');
 const cartKey = 'ghaith-decor-cart';
 let activeProduct;
 let cart = readCart();
@@ -86,7 +90,7 @@ function renderCart() {
   cartCount.textContent = count;
   openCart.setAttribute('aria-label', `Panier, ${count} ${count === 1 ? 'article' : 'articles'}`);
   cartEmpty.hidden = count > 0;
-  cartSummary.hidden = cartOrder.hidden = count === 0;
+  cartSummary.hidden = checkout.hidden = count === 0;
   cartItems.innerHTML = selected.map(product => {
     const quantity = cart.get(product.id);
     return `<li class="cart-item">
@@ -103,13 +107,51 @@ function renderCart() {
   cartSummary.textContent = onRequest
     ? (total ? `Sous-total indicatif : ${total} DH. Certains prix sont sur demande.` : 'Prix à confirmer sur WhatsApp.')
     : `Total indicatif : ${total} DH.`;
-  if (!count) {
-    cartOrder.removeAttribute('href');
+  if (!count) checkout.reset();
+  updateCheckout();
+}
+
+function updateCheckout() {
+  const name = customerName.value.trim();
+  const phone = customerPhone.value.trim();
+  const city = customerCity.value.trim();
+  const normalizedPhone = phone.replace(/[\s.()-]/g, '');
+  const phoneValid = /^\+?[0-9]{8,15}$/.test(normalizedPhone);
+  customerName.setCustomValidity(name ? '' : 'Indiquez votre nom.');
+  customerPhone.setCustomValidity(phoneValid ? '' : 'Vérifiez votre numéro de téléphone.');
+  customerCity.setCustomValidity(city ? '' : 'Indiquez votre ville.');
+  const ready = cart.size > 0 && checkout.checkValidity();
+  cartOrder.hidden = !ready;
+  checkoutHint.hidden = ready;
+  checkoutHint.textContent = name && phone && city && !phoneValid
+    ? 'Entrez un numéro de téléphone valide, avec 8 à 15 chiffres.'
+    : 'Renseignez les trois champs pour confirmer votre demande.';
+  return ready ? { name, phone, city } : null;
+}
+
+checkout.addEventListener('input', updateCheckout);
+checkout.addEventListener('change', updateCheckout);
+checkout.addEventListener('submit', event => {
+  event.preventDefault();
+  const customer = updateCheckout();
+  if (!customer) {
+    checkout.reportValidity();
     return;
   }
-  const lines = selected.map(product => `- ${cart.get(product.id)} × ${product.name}`);
-  cartOrder.href = whatsAppLink(['Bonjour Ghaith Decor ! Voici mon panier :', ...lines, '', 'Pourriez-vous me confirmer les prix et la disponibilité ?'].join('\n'));
-}
+  const lines = products.filter(product => cart.has(product.id))
+    .map(product => `- ${cart.get(product.id)} × ${product.name}`);
+  const message = [
+    'Bonjour Ghaith Decor ! Voici ma demande de commande :',
+    ...lines,
+    '',
+    `Nom : ${customer.name}`,
+    `Téléphone : ${customer.phone}`,
+    `Ville : ${customer.city}`,
+    '',
+    'Pourriez-vous me confirmer les prix et la disponibilité ?'
+  ].join('\n');
+  window.open(whatsAppLink(message), '_blank', 'noopener');
+});
 
 openCart.addEventListener('click', () => cartDialog.showModal());
 cartItems.addEventListener('click', event => {
@@ -125,11 +167,6 @@ window.addEventListener('storage', event => {
   cart = readCart();
   renderCart();
 });
-function orderLink(product) {
-  const message = `Bonjour Ghaith Decor ! Je suis intéressé(e) par ce produit : ${product.name}. Pourriez-vous me confirmer le prix et la disponibilité ?`;
-  return whatsAppLink(message);
-}
-
 function photoPath(product) {
   return `assets/photo-${product.id}.webp`;
 }
@@ -144,7 +181,6 @@ function showProduct(product) {
   updateAddButton(dialogAdd, product);
   dialogDetails.textContent = product.details || '';
   dialogDetails.hidden = !product.details;
-  dialogOrder.href = orderLink(product);
   dialog.showModal();
 }
 

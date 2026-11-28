@@ -172,7 +172,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .product-info .product-actions { margin-top: auto; padding-top: .65rem }
 .product-price, .dialog-copy .product-price { color: var(--olive); font-weight: 700 }
 .product-actions .button { padding-inline: .85rem; text-align: center }
-.product-question { font-size: .875rem; font-weight: 600; color: var(--olive) }
 .contact, .footer { background: #252019; color: #fbf2e2 }
 .contact { position: relative; isolation: isolate; padding-block: clamp(3rem, 6.5vw, 6.5rem); overflow: hidden }
 .contact::before { position: absolute; z-index: -1; inset: 0 0 0 47%; background: linear-gradient(90deg, #252019, #25201978), url("assets/contact-interior.webp") center / cover; content: "" }
@@ -241,7 +240,17 @@ dialog::backdrop { background: #21170fd1 }
 .cart-quantity { display: flex; align-items: center; gap: .45rem }
 .cart-quantity button { min-width: 44px; min-height: 44px; background: var(--paper); border: 1px solid var(--line); border-radius: .5rem }
 .cart-quantity button:disabled { opacity: .5; cursor: default }
-#cart-order { margin-top: 1rem }
+.cart-checkout { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line) }
+.cart-checkout h3 { font-size: 1.65rem; line-height: 1.1; margin-bottom: .6rem }
+.cart-checkout-fields { display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.cart-checkout-fields label { min-width: 0; font-size: .9rem; font-weight: 600 }
+.cart-checkout-fields label:first-child { grid-column: 1 / -1 }
+.cart-checkout-fields input { display: block; width: 100%; min-height: 44px; margin-top: .2rem; padding: .4rem .65rem; border: 1px solid #bfae94; border-radius: .45rem; background: #fff; color: var(--ink); font: inherit; font-size: 1rem }
+.cart-checkout-fields small, #cart-checkout-hint { color: var(--muted); font-size: .85rem }
+#cart-checkout-hint, #cart-order { margin-top: .75rem }
+@media (max-width: 420px) {
+  .cart-checkout-fields { grid-template-columns: minmax(0, 1fr) }
+}
 @media (max-width: 950px) {
   .wrap { width: calc(100% - 4rem) }
   .catalogue .products { grid-template-columns: repeat(2, minmax(0, 1fr)) }
