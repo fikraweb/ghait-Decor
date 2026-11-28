@@ -35,7 +35,10 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-stage">
-        <img class="hero-photo" src="assets/hero-interior.webp" alt="" fetchpriority="high">
+        <picture class="hero-backdrop">
+          <source media="(max-width: 700px)" srcset="assets/hero-mobile.webp">
+          <img class="hero-photo" src="assets/hero-interior.webp" alt="" fetchpriority="high">
+        </picture>
         <div class="hero-lockup" data-enter>
           <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="" width="184" height="250"></div>
           <h1 id="hero-title" class="visually-hidden">Ghaith Decor</h1>
@@ -55,16 +58,19 @@
       <div class="wrap catalogue-layout">
         <aside class="catalogue-sidebar" aria-labelledby="categories-title">
           <h3 id="categories-title">Catégories</h3>
-          <div class="filters" role="group" aria-labelledby="categories-title" hidden>
-            <button type="button" data-filter="all" aria-pressed="true">Tout</button>
-            <button type="button" data-filter="niches" aria-pressed="false">Niches et étagères</button>
-            <button type="button" data-filter="salle-de-bain" aria-pressed="false">Salle de bain</button>
-            <button type="button" data-filter="accessoires" aria-pressed="false">Accessoires</button>
-          </div>
-          <div class="quote">
-            <p>Un projet sur mesure&nbsp;?</p>
-            <a class="button outline" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener">Demander un devis</a>
-          </div>
+          <details class="category-menu" open>
+            <summary>Catégories</summary>
+            <div class="filters" role="group" aria-labelledby="categories-title" hidden>
+              <button type="button" data-filter="all" aria-pressed="true">Tout</button>
+              <button type="button" data-filter="niches" aria-pressed="false">Niches et étagères</button>
+              <button type="button" data-filter="salle-de-bain" aria-pressed="false">Salle de bain</button>
+              <button type="button" data-filter="accessoires" aria-pressed="false">Accessoires</button>
+            </div>
+            <div class="quote">
+              <p>Un projet sur mesure&nbsp;?</p>
+              <a class="button outline" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener">Demander un devis</a>
+            </div>
+          </details>
         </aside>
         <div class="catalogue-content">
           <div class="catalogue-heading">

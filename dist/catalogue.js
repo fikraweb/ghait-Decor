@@ -214,6 +214,15 @@ filters.addEventListener('click', (event) => {
   status.textContent = count === 1 ? '1 produit affiché' : `${count} produits affichés`;
 });
 
+const categoryMenu = document.querySelector('.category-menu');
+const mobileCatalogue = window.matchMedia('(max-width: 700px)');
+
+function syncCategoryMenu() {
+  categoryMenu.open = !mobileCatalogue.matches;
+}
+
+syncCategoryMenu();
+mobileCatalogue.addEventListener('change', syncCategoryMenu);
 filters.hidden = false;
 dialogAdd.addEventListener('click', () => {
   updateCart(activeProduct, 1);
