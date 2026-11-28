@@ -166,7 +166,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .category, .specs { font-size: .875rem; color: var(--muted) }
 .category { align-self: flex-start; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; background: #f7efe0 }
 .product h3 { font-size: clamp(1.65rem, 2.7vw, 2.35rem); line-height: 1.04; margin-block: .35rem .25rem }
-.product-description { margin: .35rem 0; color: var(--muted); font-size: .9rem; line-height: 1.45 }
 .product-actions { display: grid; justify-items: start; gap: .5rem }
 .product-info .product-actions { margin-top: auto; padding-top: .65rem }
 .product-price, .dialog-copy .product-price { color: var(--olive); font-weight: 700 }

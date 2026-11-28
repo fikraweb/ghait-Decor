@@ -147,12 +147,10 @@ for (const product of products) {
     <div class="product-info">
       <p class="category">${product.label}</p>
       <h3>${product.name}</h3>
-      <p class="product-description">${product.description}</p>
       ${product.details ? `<p class="specs">${product.details}</p>` : ''}
       <div class="product-actions">
         <p class="product-price">${priceLabel(product)}</p>
         <button class="button primary product-add" type="button" aria-label="Ajouter au panier : ${product.name}">Ajouter au panier</button>
-        <a class="product-question" href="${orderLink(product)}" target="_blank" rel="noopener" aria-label="Demander sur WhatsApp : ${product.name}">Demander sur WhatsApp</a>
       </div>
     </div>`;
   card.querySelector('.product-photo').addEventListener('click', () => showProduct(product));
