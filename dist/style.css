@@ -7,13 +7,15 @@
   --olive: #755020;
   --line: #e0d3bd;
   --ease: cubic-bezier(.16, 1, .3, 1);
-  --display: "Bricolage Grotesque", "DM Sans", Arial, sans-serif;
+  --text: "DM Sans", Arial, sans-serif;
+  --display: "Bricolage Grotesque", var(--text);
   --serif: "Instrument Serif", Georgia, serif;
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 html { scroll-behavior: smooth }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 "DM Sans", Arial, sans-serif }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--text) }
+.storefront { --text: "Manrope", Arial, sans-serif; font-family: var(--text); line-height: 1.65 }
 a { color: inherit; text-underline-offset: .24em }
 img { display: block; max-width: 100% }
 figure, h1, h2, h3, p { margin: 0 }
@@ -52,6 +54,8 @@ button { font: inherit; color: inherit; cursor: pointer }
 .primary { background: var(--olive); color: var(--white) }
 .primary:hover { background: #5d401a }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
+.storefront :is(h1, h2, h3) { font-family: var(--display); font-weight: 700 }
+.storefront h2 { text-wrap: balance }
 .eyebrow { font-size: .875rem; font-weight: 700; letter-spacing: .14em; color: var(--olive) }
 .hero-stage { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100svh; padding-top: clamp(5.6rem, 8.8vw, 7.35rem); background: #efe3ce; overflow: hidden }
 .hero-backdrop { position: absolute; inset: 0; z-index: -2 }
@@ -146,11 +150,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .catalogue-layout { display: grid; grid-template-columns: clamp(11rem, 17vw, 14rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.6rem); align-items: start }
 .catalogue-sidebar, .product { border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 9px 20px #523b1f13 }
 .catalogue-sidebar { padding: 1rem; background: var(--white) }
-.catalogue-sidebar h3 { padding: .3rem .25rem .6rem; font: 700 .875rem/1.2 "DM Sans", sans-serif; text-transform: uppercase; color: var(--olive); border-bottom: 1px solid var(--line) }
+.catalogue-sidebar h3 { padding: .3rem .25rem .6rem; font: 700 .875rem/1.2 var(--text); text-transform: uppercase; color: var(--olive); border-bottom: 1px solid var(--line) }
 .category-menu summary { display: none }
 .catalogue-heading { margin-bottom: 1.65rem }
 .catalogue-heading p { margin-top: .35rem; color: var(--muted) }
-.catalogue h2, .contact h2 { font-size: clamp(3.1rem, 5vw, 5rem); line-height: .95; letter-spacing: -.025em }
+.catalogue h2, .contact h2 { font-size: clamp(2.3rem, 4.35vw, 4.05rem); line-height: 1.04; letter-spacing: -.045em }
 .filters { display: grid; gap: .2rem; margin-top: .75rem }
 .filters button { min-height: 44px; border: 1px solid transparent; border-radius: .55rem; background: transparent; text-align: start; font-size: .95rem; padding: .43rem .65rem; transition: background .2s, color .2s }
 .filters button:hover { background: #f1e6d3 }
@@ -167,7 +171,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .product-info { padding: .8rem .55rem .55rem; flex: 1; display: flex; flex-direction: column }
 .category, .specs { font-size: .875rem; color: var(--muted) }
 .category { align-self: flex-start; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; background: #f7efe0 }
-.product h3 { font-size: clamp(1.65rem, 2.7vw, 2.35rem); line-height: 1.04; margin-block: .35rem .25rem }
+.product h3 { font-size: clamp(1.13rem, 1.8vw, 1.6rem); line-height: 1.17; letter-spacing: -.025em; margin-block: .4rem .3rem }
 .product-actions { display: grid; justify-items: start; gap: .5rem }
 .product-info .product-actions { margin-top: auto; padding-top: .65rem }
 .product-price, .dialog-copy .product-price { color: var(--olive); font-weight: 700 }
@@ -175,13 +179,13 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .services-section, .project, .faq { padding-block: clamp(3rem, 7vw, 6.5rem); scroll-margin-top: 1rem }
 .services-section { background: #fffaf1 }
 .services-heading { max-width: 38rem; margin-bottom: clamp(1.25rem, 3vw, 2.2rem) }
-.services-heading h2, .project h2, .faq h2 { font-size: clamp(2.65rem, 5.1vw, 5rem); line-height: .98; letter-spacing: -.025em }
+.services-heading h2, .project h2, .faq h2 { font-size: clamp(2.15rem, 4.45vw, 4.1rem); line-height: 1.04; letter-spacing: -.045em }
 .services-heading p, .project-intro p { margin-top: .85rem; color: var(--muted) }
 .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 1.5rem) }
 .service-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: var(--white) }
 .service-card img { width: 100%; height: auto; aspect-ratio: 5/4; object-fit: cover; background: #e8dac4 }
 .service-copy { flex: 1; display: grid; align-content: start; grid-template-rows: auto 1fr auto; gap: .7rem; padding: clamp(1rem, 2vw, 1.45rem) }
-.service-copy h3, .project-step h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.02 }
+.service-copy h3, .project-step h3 { font-size: clamp(1.25rem, 2.25vw, 1.85rem); line-height: 1.15; letter-spacing: -.028em }
 .service-copy p, .project-step p, .faq-list p { color: var(--muted) }
 .service-copy a, .faq-list a { color: var(--olive); font-weight: 700 }
 .service-copy a { width: fit-content; margin-top: .3rem }
@@ -209,6 +213,37 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 @media (max-width: 470px) {
   .service-card { grid-template-columns: minmax(0, 1fr) }
   .service-card img { height: auto; min-height: 0; aspect-ratio: 16/10 }
+}
+.catalogue, .services-section, .project, .faq {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.catalogue::before, .services-section::before, .project::before, .faq::before {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+.catalogue::before, .faq::before {
+  width: clamp(10rem, 28vw, 27rem);
+  height: clamp(12rem, 36vw, 33rem);
+  inset: 1.8rem -4rem auto auto;
+  border: 1px solid #a87b4329;
+  border-radius: 50% 50% 0 0;
+  box-shadow: inset 0 0 0 11px #f8f1e620, inset 0 0 0 12px #a87b4320, inset 0 0 0 22px #f8f1e625, inset 0 0 0 23px #a87b431a;
+}
+.faq::before { inset: auto auto -40% -4.5rem }
+.services-section::before, .project::before {
+  inset: 0 0 0 auto;
+  width: min(44%, 38rem);
+  background: repeating-linear-gradient(90deg, #a87b431f 0 1px, transparent 1px 12px);
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.project::before { inset: 0 auto 0 0; mask-image: linear-gradient(270deg, transparent, #000) }
+@media (max-width: 700px) {
+  .catalogue::before, .faq::before { opacity: .75 }
+  .services-section::before, .project::before { width: 29%; opacity: .65 }
 }
 .contact, .footer { background: #252019; color: #fbf2e2 }
 .contact { position: relative; isolation: isolate; padding-block: clamp(3rem, 6.5vw, 6.5rem); overflow: hidden }
@@ -281,7 +316,7 @@ dialog::backdrop { background: #21170fb8 }
 .dialog-content { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center }
 .dialog-content img { align-self: stretch; width: 100%; height: 100%; min-height: min(66dvh, 490px); max-height: min(80dvh, 580px); object-fit: contain; background: #f0e4ce }
 .dialog-copy { min-width: 0; padding: 2.8rem clamp(1.1rem, 3vw, 2rem) 2rem }
-.dialog-copy h2, #cart-title { font-size: clamp(2rem, 4.25vw, 3.05rem); line-height: 1.05 }
+.dialog-copy h2, #cart-title { font-size: clamp(1.65rem, 3.4vw, 2.6rem); line-height: 1.08; letter-spacing: -.04em }
 .dialog-copy #dialog-category { margin: 0 0 .7rem; color: #73501f; font-size: .77rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase }
 #dialog-description { margin-top: .95rem; color: var(--muted); line-height: 1.6 }
 #dialog-details { margin-top: .65rem; color: #73501f }
@@ -367,7 +402,7 @@ dialog::backdrop { background: #21170fb8 }
   .hero-services li { text-shadow: 0 1px 0 #fff4df, 0 2px 3px #68482125 }
   .hero-services li[lang="en"] {
     margin: 0 0 .65rem;
-    font: 600 clamp(.98rem, 4.22vw, 1.25rem)/1.35 "DM Sans", sans-serif;
+    font: 600 clamp(.98rem, 4.22vw, 1.25rem)/1.35 var(--text);
     letter-spacing: -.02em;
   }
   .hero-services li[lang="en"]::after {
