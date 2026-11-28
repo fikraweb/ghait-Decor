@@ -55,6 +55,36 @@ for (const product of products) {
   grid.append(card);
 }
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const productAnimations = new WeakMap();
+
+function animateCard(card, delay) {
+  if (reducedMotion.matches || typeof card.animate !== 'function') return;
+  productAnimations.get(card)?.cancel();
+  const animation = card.animate(
+    [
+      { opacity: 0.58, transform: 'translateY(16px)', clipPath: 'inset(5% 0 0)' },
+      { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0)' }
+    ],
+    { duration: 520, delay, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' }
+  );
+  productAnimations.set(card, animation);
+}
+
+const cardObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries, observer) => {
+      let delay = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        animateCard(entry.target, delay);
+        delay = Math.min(delay + 65, 130);
+      }
+    }, { threshold: 0.18 })
+  : null;
+
+for (const card of grid.children) cardObserver?.observe(card);
+
 filters.addEventListener('click', (event) => {
   const button = event.target.closest('[data-filter]');
   if (!button || button.getAttribute('aria-pressed') === 'true') return;
@@ -65,7 +95,13 @@ filters.addEventListener('click', (event) => {
   let count = 0;
   for (const card of grid.children) {
     card.hidden = filter !== 'all' && card.dataset.type !== filter;
-    if (!card.hidden) count++;
+    if (card.hidden) {
+      productAnimations.get(card)?.cancel();
+      continue;
+    }
+    cardObserver?.unobserve(card);
+    animateCard(card, Math.min(count * 55, 110));
+    count++;
   }
   status.textContent = count === 1 ? '1 produit affiché' : `${count} produits affichés`;
 });
