@@ -7,6 +7,7 @@
   --olive: #755020;
   --line: #e0d3bd;
   --ease: cubic-bezier(.16, 1, .3, 1);
+  --display: "Bricolage Grotesque", "DM Sans", Arial, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
 }
 * { box-sizing: border-box }
@@ -25,7 +26,7 @@ button { font: inherit; color: inherit; cursor: pointer }
 .header { width: min(100% - 4rem, 65rem); min-height: 69px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem }
 .header-brand, .brand { display: inline-flex; align-items: center; gap: .65rem; justify-self: start; text-decoration: none; white-space: nowrap }
 .header-brand img { width: 29px; height: auto }
-.header-brand span { font: 400 1.45rem/1 var(--serif); text-transform: uppercase }
+.header-brand span { font: 800 1.22rem/1 var(--display); letter-spacing: .015em; text-transform: uppercase }
 .brand strong { letter-spacing: .065em }
 .header nav { display: flex; align-items: center; gap: clamp(.9rem, 2vw, 1.8rem); font-size: .95rem }
 .header nav a { display: grid; align-items: center; min-height: 44px; text-decoration-color: transparent; transition: color .2s, text-decoration-color .2s }
@@ -44,16 +45,38 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -2 }
 .hero-stage::before { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, transparent 13%, #faf4e6b0 32%, #faf4e6eb 47%, #faf4e6eb 53%, #faf4e6b0 68%, transparent 87%); content: "" }
 .hero-lockup { display: grid; justify-items: center; width: min(100%, 42rem); padding: clamp(2.25rem, 5vw, 4rem) 1rem; text-align: center }
-.hero-emblem { width: clamp(110px, 14vw, 184px); margin-bottom: clamp(.8rem, 2vw, 1.6rem); perspective: 650px }
-.hero-emblem img { width: 100%; height: auto; filter: drop-shadow(5px 9px 7px #69431c42); animation: emblem-turn .9s var(--ease) both }
-.hero h1 { max-width: 17ch; font: 400 clamp(3.2rem, 5.1vw, 5.25rem)/.97 var(--serif); letter-spacing: -.018em; color: #4b321d; text-wrap: balance; animation: enter .65s .08s var(--ease) both }
+.hero-emblem { width: clamp(110px, 14vw, 184px); margin-bottom: clamp(.8rem, 2vw, 1.6rem); perspective: 650px; position: relative }
+.hero-emblem img { width: 100%; height: auto; filter: drop-shadow(5px 8px 7px #69431c59); animation: emblem-turn .9s var(--ease) both }
+.hero-emblem::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0;
+  mask: url("assets/logo-3d.svg") center / contain no-repeat;
+  background: linear-gradient(115deg, transparent 42%, #fff5c4 49%, #fffdf4 51%, transparent 58%) 100% 0 / 260% 100% no-repeat;
+  animation: gold-reflection .85s .92s ease-in-out both;
+}
+.hero h1 {
+  max-width: 16ch;
+  font: 800 clamp(2.95rem, 4.75vw, 4.85rem)/.99 var(--display);
+  letter-spacing: -.045em;
+  color: #362516;
+  text-wrap: balance;
+  animation: enter .65s .08s var(--ease) both;
+}
 .hero-services { display: grid; margin: 1rem 0 0; padding: 0; list-style: none; color: #3e2f22; animation: enter .65s .16s var(--ease) both }
 .hero-services li[lang="en"] { margin-bottom: .55rem; color: #624625; font-size: clamp(.95rem, 1.45vw, 1.15rem) }
 .hero-services li[lang="ar"] { font: 500 clamp(1rem, 1.5vw, 1.2rem)/1.6 "Noto Sans Arabic", Tahoma, sans-serif }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: 1.4rem; animation: enter .65s .23s var(--ease) both }
 @keyframes emblem-turn {
   from { opacity: 0; transform: rotateY(-48deg) rotateX(13deg) translateY(18px) }
-  to { opacity: 1; transform: rotateY(-7deg) rotateX(3deg) }
+  to { opacity: 1; transform: none }
+}
+@keyframes gold-reflection {
+  from { opacity: 0; background-position: 100% 0 }
+  35%, 65% { opacity: .72 }
+  to { opacity: 0; background-position: 0 0 }
 }
 @keyframes enter { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: translateY(0) } }
 .catalogue { padding-block: clamp(2.6rem, 4vw, 5rem); background: #f8f4eb; scroll-margin-top: 1rem }
@@ -108,11 +131,11 @@ dialog::backdrop { background: #21170fd1 }
   .header, .catalogue .wrap { width: calc(100% - 2rem) }
   .header { min-height: 0; grid-template-columns: 1fr auto; gap: .2rem .5rem; padding-block: .55rem .15rem }
   .header nav { grid-row: 2; grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; gap: 0 clamp(.5rem, 4vw, 1.45rem); border-top: 1px solid var(--line); margin-top: .3rem }
-  .header-brand span { font-size: 1.25rem }
+  .header-brand span { font-size: clamp(.95rem, 4vw, 1.16rem) }
   .hero-stage { min-height: 0 }
   .hero-stage::before { background: #faf4e6ba }
   .hero-lockup { padding: 2rem .95rem 2.5rem }
-  .hero h1 { font-size: clamp(2.65rem, 10vw, 3.75rem) }
+  .hero h1 { font-size: clamp(2.45rem, 9vw, 3.65rem) }
   .catalogue-layout { grid-template-columns: minmax(0, 1fr) }
   .catalogue-sidebar { padding: .75rem }
   .filters { display: flex; flex-wrap: wrap }

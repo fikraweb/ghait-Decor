@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 184 250">
   <defs>
     <linearGradient id="face" x1="0" y1=".8" x2="1" y2=".16" gradientUnits="objectBoundingBox">
-      <stop stop-color="#7d511d"/><stop offset=".22" stop-color="#cba35c"/>
-      <stop offset=".48" stop-color="#ffe8a7"/><stop offset=".61" stop-color="#c99545"/>
-      <stop offset=".78" stop-color="#f6d793"/><stop offset="1" stop-color="#a36c2c"/>
+      <stop stop-color="#83501c"/>
+      <stop offset=".16" stop-color="#d19a36"/>
+      <stop offset=".34" stop-color="#fff1b2"/>
+      <stop offset=".46" stop-color="#f8d378"/>
+      <stop offset=".52" stop-color="#fff9db"/>
+      <stop offset=".58" stop-color="#e6ad47"/>
+      <stop offset=".74" stop-color="#b87827"/>
+      <stop offset=".86" stop-color="#f8d587"/>
+      <stop offset="1" stop-color="#966126"/>
     </linearGradient>
     <linearGradient id="edge" x2=".5" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#9f7137"/><stop offset=".5" stop-color="#65411f"/><stop offset="1" stop-color="#a67031"/>
@@ -25,5 +31,5 @@
   <use href="#mark" transform="translate(3 1.86)" fill="url(#edge)"/>
   <use href="#mark" transform="translate(2 1.24)" fill="url(#edge)"/>
   <use href="#mark" transform="translate(1 0.62)" fill="url(#edge)"/>
-  <use href="#mark" fill="url(#face)" stroke="#f8d898" stroke-width=".85" stroke-linejoin="round"/>
+  <use href="#mark" fill="url(#face)" stroke="#ffe9ac" stroke-width="1" stroke-linejoin="round"/>
 </svg>
