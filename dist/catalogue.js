@@ -51,7 +51,18 @@ function whatsAppLink(message) {
   return `https://wa.me/212666751297?text=${encodeURIComponent(message)}`;
 }
 
+function updateAddButton(button, product) {
+  const quantity = cart.get(product.id) || 0;
+  const label = quantity ? 'Ajouter un autre' : 'Ajouter au panier';
+  button.textContent = label;
+  button.setAttribute('aria-label', `${label} : ${product.name}`);
+}
+
 function updateCart(product, step) {
+  if (step > 0 && cart.get(product.id) === 99) {
+    cartStatus.textContent = `Limite de 99 unités atteinte pour ${product.name}.`;
+    return;
+  }
   const quantity = Math.max(0, Math.min(99, (cart.get(product.id) || 0) + step));
   if (quantity) cart.set(product.id, quantity);
   else cart.delete(product.id);
@@ -67,6 +78,11 @@ function updateCart(product, step) {
 function renderCart() {
   const selected = products.filter(product => cart.has(product.id));
   const count = [...cart.values()].reduce((total, quantity) => total + quantity, 0);
+  for (const product of products) {
+    const addButton = grid.querySelector(`[data-add-product="${product.id}"]`);
+    if (addButton) updateAddButton(addButton, product);
+  }
+  if (activeProduct) updateAddButton(dialogAdd, activeProduct);
   cartCount.textContent = count;
   openCart.setAttribute('aria-label', `Panier, ${count} ${count === 1 ? 'article' : 'articles'}`);
   cartEmpty.hidden = count > 0;
@@ -109,9 +125,6 @@ window.addEventListener('storage', event => {
   cart = readCart();
   renderCart();
 });
-renderCart();
-openCart.hidden = false;
-
 function orderLink(product) {
   const message = `Bonjour Ghaith Decor ! Je suis intéressé(e) par ce produit : ${product.name}. Pourriez-vous me confirmer le prix et la disponibilité ?`;
   return whatsAppLink(message);
@@ -128,7 +141,7 @@ function showProduct(product) {
   dialogTitle.textContent = product.name;
   dialogDescription.textContent = product.description;
   dialogPrice.textContent = priceLabel(product);
-  dialogAdd.textContent = 'Ajouter au panier';
+  updateAddButton(dialogAdd, product);
   dialogDetails.textContent = product.details || '';
   dialogDetails.hidden = !product.details;
   dialogOrder.href = orderLink(product);
@@ -140,7 +153,7 @@ for (const product of products) {
   card.className = 'product';
   card.dataset.type = product.type;
   card.innerHTML = `
-    <button class="product-photo" type="button" aria-label="Agrandir la photo : ${product.name}">
+    <button class="product-photo" type="button" aria-label="Voir la fiche : ${product.name}" aria-haspopup="dialog" aria-controls="product-dialog">
       <img src="${photoPath(product)}" alt="${product.alt}" loading="lazy" decoding="async">
       <span class="photo-expand" aria-hidden="true">+</span>
     </button>
@@ -150,18 +163,17 @@ for (const product of products) {
       ${product.details ? `<p class="specs">${product.details}</p>` : ''}
       <div class="product-actions">
         <p class="product-price">${priceLabel(product)}</p>
-        <button class="button primary product-add" type="button" aria-label="Ajouter au panier : ${product.name}">Ajouter au panier</button>
+        <button class="button primary product-add" type="button" data-add-product="${product.id}" aria-label="Ajouter au panier : ${product.name}">Ajouter au panier</button>
       </div>
     </div>`;
   card.querySelector('.product-photo').addEventListener('click', () => showProduct(product));
   const add = card.querySelector('.product-add');
-  add.addEventListener('click', () => {
-    updateCart(product, 1);
-    add.textContent = 'Ajouter un autre';
-    add.setAttribute('aria-label', `Ajouter un autre : ${product.name}`);
-  });
+  add.addEventListener('click', () => updateCart(product, 1));
   grid.append(card);
 }
+
+renderCart();
+openCart.hidden = false;
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const productAnimations = new WeakMap();
@@ -224,10 +236,7 @@ function syncCategoryMenu() {
 syncCategoryMenu();
 mobileCatalogue.addEventListener('change', syncCategoryMenu);
 filters.hidden = false;
-dialogAdd.addEventListener('click', () => {
-  updateCart(activeProduct, 1);
-  dialogAdd.textContent = 'Ajouter un autre';
-});
+dialogAdd.addEventListener('click', () => updateCart(activeProduct, 1));
 for (const modal of [dialog, cartDialog]) {
   modal.addEventListener('click', event => {
     if (event.target !== modal) return;
