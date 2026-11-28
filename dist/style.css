@@ -69,15 +69,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
   background: linear-gradient(115deg, transparent 42%, #fff5c4 49%, #fffdf4 51%, transparent 58%) 100% 0 / 260% 100% no-repeat;
   animation: gold-reflection .85s .92s ease-in-out both;
 }
-.hero h1 {
-  max-width: 19ch;
-  margin-inline: auto;
-  font: 700 clamp(2.3rem, 4vw, 3.8rem)/1.06 "Manrope", var(--display);
-  letter-spacing: -.055em;
-  color: #362516;
-  text-wrap: balance;
-  animation: enter .65s .08s var(--ease) both;
-}
 .hero-services { display: grid; margin: clamp(1rem, 2.4vw, 1.65rem) 0 0; padding: 0; list-style: none; color: #3e2f22; animation: enter .65s .16s var(--ease) both }
 .hero-services li[lang="en"] { margin-bottom: .55rem; color: #624625; font-size: clamp(.95rem, 1.45vw, 1.15rem) }
 .hero-services li[lang="ar"] { font: 500 clamp(1rem, 1.5vw, 1.2rem)/1.6 "Noto Sans Arabic", Tahoma, sans-serif }
@@ -173,7 +164,6 @@ dialog::backdrop { background: #21170fd1 }
   .hero-stage { min-height: 0; padding-top: 7.7rem }
   .hero-stage::before { background: #faf4e6ba }
   .hero-lockup { padding: .9rem .95rem 2.5rem }
-  .hero h1 { font-size: clamp(2rem, 7.8vw, 3.2rem) }
   .catalogue-layout { grid-template-columns: minmax(0, 1fr) }
   .catalogue-sidebar { padding: .75rem }
   .filters { display: flex; flex-wrap: wrap }
