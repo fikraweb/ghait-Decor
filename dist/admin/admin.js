@@ -1,4 +1,5 @@
 const titles = { stats: 'Statistiques', requests: 'Demandes', products: 'Produits', settings: 'Paramètres' };
+const productColors = { beige: 'Beige', brown: 'Marron', white: 'Blanc' };
 const statuses = { nouvelle: 'Nouvelle', contactee: 'Contactée', confirmee: 'Confirmée', cloturee: 'Clôturée' };
 const categories = { niches: 'Niches et étagères', 'salle-de-bain': 'Salle de bain', accessoires: 'Accessoires' };
 const labels = { brand: 'Nom du site', city: 'Localisation', phone: 'Téléphone et WhatsApp (format international)', instagram: 'Identifiant Instagram', serviceEn: 'Service en anglais', serviceAr1: 'Service arabe, ligne 1', serviceAr2: 'Service arabe, ligne 2' };
@@ -88,7 +89,7 @@ function renderRequests(data) {
       <summary>${escapeHTML(order.name)} · ${escapeHTML(statuses[order.status])} · ${escapeHTML(order.createdAt.slice(0, 10))}</summary>
       <div><p>Téléphone : <a href="tel:${escapeHTML(order.phone.replace(/[^+0-9]/g, ''))}">${escapeHTML(order.phone)}</a></p>
       <p>Ville : ${escapeHTML(order.city)}</p>
-      <ul>${order.items.map(item => `<li>${item.quantity} × ${escapeHTML(item.name)} · ${item.price == null ? 'Sur devis' : item.price + ' DH / unité'}</li>`).join('')}</ul>
+      <ul>${order.items.map(item => `<li>${item.quantity} × ${escapeHTML(item.name)}${Object.hasOwn(productColors, item.color) ? ' · ' + productColors[item.color] : ''} · ${item.price == null ? 'Sur devis' : item.price + ' DH / unité'}</li>`).join('')}</ul>
       <form data-request="${escapeHTML(order.id)}" class="admin-actions">
         <label>Statut <select name="status">${options(statuses, order.status)}</select></label>
         <button class="button primary" type="submit">Enregistrer</button>

@@ -111,6 +111,7 @@ async function initializeCatalogue() {
   const dialogDescription = document.querySelector('#dialog-description');
   const dialogPrice = document.querySelector('#dialog-price');
   const dialogAdd = document.querySelector('#dialog-add');
+  const dialogColors = document.querySelector('#dialog-colors');
   const openCart = document.querySelector('#open-cart');
   const cartDialog = document.querySelector('#cart-dialog');
   const cartCount = document.querySelector('#cart-count');
@@ -126,16 +127,40 @@ async function initializeCatalogue() {
   const customerPhone = checkout.elements.namedItem('customerPhone');
   const customerCity = checkout.elements.namedItem('customerCity');
   const cartKey = 'ghaith-decor-cart';
+  const colors = { beige: translate('Beige', 'بيج'), brown: translate('Marron', 'بني'), white: translate('Blanc', 'أبيض') };
+  const selectedColors = new Map();
+  const variantKey = (id, color) => `${id}:${color}`;
+  const selectedColor = product => selectedColors.get(product.id) || 'beige';
   let activeProduct;
   let cart = readCart();
+
+  function colorChoices(group, checkedColor) {
+    return `<fieldset class="product-colors">
+      <legend>${translate('Couleur', 'اللون')}</legend>
+      <div class="color-options">${Object.entries(colors).map(([color, label]) => `
+        <label class="color-option">
+          <input type="radio" name="${group}" value="${color}" ${color === checkedColor ? 'checked' : ''}>
+          <span class="color-chip" data-swatch="${color}" aria-hidden="true"></span>
+          <span>${label}</span>
+        </label>`).join('')}</div>
+    </fieldset>`;
+  }
+
+  function cartLines() {
+    return products.flatMap(product => Object.keys(colors).flatMap(color => {
+      const quantity = cart.get(variantKey(product.id, color));
+      return quantity ? [{ product, color, quantity }] : [];
+    }));
+  }
 
   function readCart() {
     try {
       const saved = JSON.parse(window.localStorage.getItem(cartKey));
-      return new Map(products.flatMap(({ id }) => {
-        const quantity = saved?.[id];
-        return Number.isInteger(quantity) && quantity > 0 ? [[id, Math.min(quantity, 99)]] : [];
-      }));
+      return new Map(products.flatMap(({ id }) => Object.keys(colors).flatMap(color => {
+        const key = variantKey(id, color);
+        const quantity = saved?.[key] ?? (color === 'beige' ? saved?.[id] : undefined);
+        return Number.isInteger(quantity) && quantity > 0 ? [[key, Math.min(quantity, 99)]] : [];
+      })));
     } catch {
       return new Map();
     }
@@ -152,20 +177,22 @@ async function initializeCatalogue() {
   }
 
   function updateAddButton(button, product) {
-    const quantity = cart.get(product.id) || 0;
+    const quantity = cart.get(variantKey(product.id, selectedColor(product))) || 0;
     const label = quantity ? translate('Ajouter un autre', 'أضف قطعة أخرى') : translate('Ajouter au panier', 'أضف إلى السلة');
     button.textContent = label;
     button.setAttribute('aria-label', `${label} : ${product.name}`);
   }
 
-  function updateCart(product, step) {
-    if (step > 0 && cart.get(product.id) === 99) {
-      cartStatus.textContent = `${translate('Limite de 99 unités atteinte pour', 'تم بلوغ حد 99 قطعة للمنتج')} ${product.name}.`;
+  function updateCart(product, step, color = selectedColor(product)) {
+    const key = variantKey(product.id, color);
+    const name = `${product.name} · ${colors[color]}`;
+    if (step > 0 && cart.get(key) === 99) {
+      cartStatus.textContent = `${translate('Limite de 99 unités atteinte pour', 'تم بلوغ حد 99 قطعة للمنتج')} ${name}.`;
       return;
     }
-    const quantity = Math.max(0, Math.min(99, (cart.get(product.id) || 0) + step));
-    if (quantity) cart.set(product.id, quantity);
-    else cart.delete(product.id);
+    const quantity = Math.max(0, Math.min(99, (cart.get(key) || 0) + step));
+    if (quantity) cart.set(key, quantity);
+    else cart.delete(key);
     try {
       window.localStorage.setItem(cartKey, JSON.stringify(Object.fromEntries(cart)));
     } catch {
@@ -173,12 +200,12 @@ async function initializeCatalogue() {
     }
     renderCart();
     cartStatus.textContent = quantity === 0
-      ? translate(`${product.name} retiré du panier.`, `تم حذف ${product.name} من السلة.`)
-      : translate(`${product.name} dans le panier. Quantité : ${quantity}.`, `${product.name} في السلة. الكمية: ${quantity}.`);
+      ? translate(`${name} retiré du panier.`, `تم حذف ${name} من السلة.`)
+      : translate(`${name} dans le panier. Quantité : ${quantity}.`, `${name} في السلة. الكمية: ${quantity}.`);
   }
 
   function renderCart() {
-    const selected = products.filter(product => cart.has(product.id));
+    const selected = cartLines();
     const count = [...cart.values()].reduce((total, quantity) => total + quantity, 0);
     for (const product of products) {
       const addButton = grid.querySelector(`[data-add-product="${product.id}"]`);
@@ -189,20 +216,19 @@ async function initializeCatalogue() {
     openCart.setAttribute('aria-label', translate(`Panier, ${count} ${count === 1 ? 'article' : 'articles'}`, `السلة، عدد القطع: ${count}`));
     cartEmpty.hidden = count > 0;
     cartSummary.hidden = checkout.hidden = count === 0;
-    cartItems.innerHTML = selected.map(product => {
-      const quantity = cart.get(product.id);
+    cartItems.innerHTML = selected.map(({ product, color, quantity }) => {
       return `<li class="cart-item">
         <img class="cart-thumbnail" src="${escapeHTML(photoPath(product))}" alt="" width="72" height="72" decoding="async">
-        <div class="cart-item-info"><strong>${escapeHTML(product.name)}</strong><p>${priceLabel(product)}</p></div>
+        <div class="cart-item-info"><strong>${escapeHTML(product.name)}</strong><p>${priceLabel(product)}</p><span class="cart-color"><i data-swatch="${color}" aria-hidden="true"></i>${colors[color]}</span></div>
         <div class="cart-quantity">
-          <button type="button" data-product="${product.id}" data-step="-1" aria-label="${translate('Retirer une unité', 'احذف قطعة')} : ${escapeHTML(product.name)}">−</button>
+          <button type="button" data-product="${product.id}" data-color="${color}" data-step="-1" aria-label="${translate('Retirer une unité', 'احذف قطعة')} : ${escapeHTML(product.name)} · ${colors[color]}">−</button>
           <span aria-label="${translate('Quantité', 'الكمية')}">${quantity}</span>
-          <button type="button" data-product="${product.id}" data-step="1" aria-label="${translate('Ajouter une unité', 'أضف قطعة')} : ${escapeHTML(product.name)}" ${quantity >= 99 ? 'disabled' : ''}>+</button>
+          <button type="button" data-product="${product.id}" data-color="${color}" data-step="1" aria-label="${translate('Ajouter une unité', 'أضف قطعة')} : ${escapeHTML(product.name)} · ${colors[color]}" ${quantity >= 99 ? 'disabled' : ''}>+</button>
         </div>
       </li>`;
     }).join('');
-    const total = selected.reduce((sum, product) => sum + (product.price || 0) * cart.get(product.id), 0);
-    const onRequest = selected.some(product => product.price == null);
+    const total = selected.reduce((sum, { product, quantity }) => sum + (product.price || 0) * quantity, 0);
+    const onRequest = selected.some(({ product }) => product.price == null);
     cartSummary.textContent = onRequest
       ? (total ? translate(`Sous-total indicatif : ${total} DH. Certains prix sont sur demande.`, `المجموع الجزئي: ${total} درهم. بعض الأسعار عند الطلب.`) : translate('Prix à confirmer sur WhatsApp.', 'تُؤكَّد الأسعار عبر واتساب.'))
       : translate(`Total indicatif : ${total} DH.`, `المجموع التقريبي: ${total} درهم.`);
@@ -249,8 +275,8 @@ async function initializeCatalogue() {
       checkout.reportValidity();
       return;
     }
-    const lines = products.filter(product => cart.has(product.id))
-      .map(product => `- ${cart.get(product.id)} × ${product.name}`);
+    const selected = cartLines();
+    const lines = selected.map(({ product, quantity, color }) => `- ${quantity} × ${product.name} (${colors[color]})`);
     const message = [
       translate('Bonjour Ghaith Decor ! Voici ma demande de commande :', 'مرحباً غيث ديكور! هذا طلب الشراء الخاص بي:'),
       ...lines,
@@ -265,7 +291,7 @@ async function initializeCatalogue() {
       window.open(whatsAppLink(message), '_blank', 'noopener');
       return;
     }
-    const items = [...cart].map(([id, quantity]) => ({ id, quantity }));
+    const items = selected.map(({ product, quantity, color }) => ({ id: product.id, quantity, color }));
     const key = JSON.stringify({ ...customer, items });
     if (pendingCheckout?.key !== key) pendingCheckout = { key, id: createRequestId() };
     checkoutError.hidden = true;
@@ -298,8 +324,9 @@ async function initializeCatalogue() {
     const button = event.target.closest('[data-product]');
     if (!button) return;
     const product = products.find(item => item.id === Number(button.dataset.product));
-    updateCart(product, Number(button.dataset.step));
-    const replacement = cartItems.querySelector(`[data-product="${product.id}"][data-step="${button.dataset.step}"]:not(:disabled)`);
+    const color = button.dataset.color;
+    updateCart(product, Number(button.dataset.step), color);
+    const replacement = cartItems.querySelector(`[data-product="${product.id}"][data-color="${color}"][data-step="${button.dataset.step}"]:not(:disabled)`);
     (replacement || cartItems.querySelector('button') || cartDialog.querySelector('.close')).focus();
   });
   window.addEventListener('storage', event => {
@@ -320,6 +347,7 @@ async function initializeCatalogue() {
     dialog.scrollTop = 0;
     dialogDescription.textContent = product.description;
     dialogPrice.textContent = priceLabel(product);
+    dialogColors.innerHTML = colorChoices('dialog-color', selectedColor(product));
     updateAddButton(dialogAdd, product);
     dialogDetails.textContent = product.details || '';
     dialogDetails.hidden = !product.details;
@@ -341,11 +369,16 @@ async function initializeCatalogue() {
         ${product.details ? `<p class="specs">${escapeHTML(product.details)}</p>` : ''}
         <div class="product-actions">
           <p class="product-price">${priceLabel(product)}</p>
+          ${colorChoices('product-color-' + product.id, selectedColor(product))}
           <button class="button primary product-add" type="button" data-add-product="${product.id}" aria-label="${translate('Ajouter au panier', 'أضف إلى السلة')} : ${escapeHTML(product.name)}">${translate('Ajouter au panier', 'أضف إلى السلة')}</button>
         </div>
       </div>`;
     card.querySelector('.product-photo').addEventListener('click', () => showProduct(product));
     const add = card.querySelector('.product-add');
+    card.querySelector('.product-colors').addEventListener('change', event => {
+      selectedColors.set(product.id, event.target.value);
+      updateAddButton(add, product);
+    });
     add.addEventListener('click', () => updateCart(product, 1));
     grid.append(card);
   }
@@ -416,6 +449,13 @@ async function initializeCatalogue() {
   syncCategoryMenu();
   mobileCatalogue.addEventListener('change', syncCategoryMenu);
   filters.hidden = false;
+  dialogColors.addEventListener('change', event => {
+    const color = event.target.value;
+    selectedColors.set(activeProduct.id, color);
+    const cardOption = grid.querySelector(`input[name="product-color-${activeProduct.id}"][value="${color}"]`);
+    if (cardOption) cardOption.checked = true;
+    renderCart();
+  });
   dialogAdd.addEventListener('click', () => updateCart(activeProduct, 1));
   for (const modal of [dialog, cartDialog]) {
     modal.addEventListener('click', event => {

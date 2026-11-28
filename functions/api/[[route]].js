@@ -1,6 +1,7 @@
 import { schema } from '../api-schema.js';
 
 const categories = { niches: 'Niches', 'salle-de-bain': 'Salle de bain', accessoires: 'Accessoires' };
+const productColors = ['beige', 'brown', 'white'];
 const statuses = ['nouvelle', 'contactee', 'confirmee', 'cloturee'];
 const defaults = {
   brand: 'Ghaith Decor',
@@ -198,16 +199,18 @@ async function handle({ request, env, waitUntil }) {
     const existing = await db.prepare('SELECT 1 FROM requests WHERE id=?').bind(id).first();
     if (existing) return json({ id });
     const available = new Map((await products(db, true)).map(product => [product.id, product]));
-    const ids = new Set();
+    const variants = new Set();
     const items = [];
     for (const line of body.items) {
       const product = available.get(line?.id);
       const quantity = line?.quantity;
-      if (!product || ids.has(product.id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      const color = line?.color ?? 'beige';
+      const variant = `${product?.id}:${color}`;
+      if (!product || !productColors.includes(color) || variants.has(variant) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
         return json({ error: 'Un article a changé. Rechargez le catalogue.' }, 409);
       }
-      ids.add(product.id);
-      items.push({ id: product.id, name: product.name, price: product.price, quantity });
+      variants.add(variant);
+      items.push({ id: product.id, name: product.name, price: product.price, quantity, color });
     }
     await db.prepare('INSERT OR IGNORE INTO requests (id,data) VALUES (?,?)')
       .bind(id, JSON.stringify({ name, phone, city, items })).run();

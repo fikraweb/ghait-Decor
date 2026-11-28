@@ -160,6 +160,21 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .product-info .product-actions { margin-top: auto; padding-top: .65rem }
 .product-price, .dialog-copy .product-price { color: var(--olive); font-weight: 700 }
 .product-actions .button { padding-inline: .85rem; text-align: center }
+.product-colors { min-width: 0; width: 100%; margin: 0; padding: 0; border: 0 }
+.product-colors legend { margin-bottom: .25rem; color: var(--muted); font-size: .78rem; font-weight: 700 }
+.color-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .18rem; max-width: 14rem }
+.color-option { position: relative; display: grid; justify-items: center; align-content: center; gap: .16rem; min-height: 44px; cursor: pointer; color: var(--ink); font-size: .75rem; line-height: 1.25 }
+.color-option input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0 }
+.color-chip { display: block; width: min(100% - .35rem, 2.65rem); height: 1.55rem; border: 1px solid #b9aa93; border-radius: .34rem }
+[data-swatch="beige"] { background: #ddc5a3 }
+[data-swatch="brown"] { background: #785139 }
+[data-swatch="white"] { background: #fff }
+.color-option:has(input:checked) { color: #604018; font-weight: 800 }
+.color-option:has(input:checked) .color-chip { outline: 2px solid #88602d; outline-offset: 1px }
+.color-option:has(input:focus-visible) { outline: 2px solid #836126; outline-offset: 2px; border-radius: .35rem }
+#dialog-colors { margin-top: .6rem }
+.cart-color { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: #61472d }
+.cart-color i { width: .8rem; height: .8rem; border: 1px solid #b9aa93; border-radius: .2rem }
 .services-section, .project, .faq { padding-block: clamp(3rem, 7vw, 6.5rem); scroll-margin-top: 1rem }
 .services-section { background: #fffaf1 }
 .services-heading {
