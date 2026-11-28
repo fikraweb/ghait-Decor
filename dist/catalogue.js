@@ -8,6 +8,21 @@ let products = [
   { id: 7, price: 85, description: 'Supports blancs carrés aux coins arrondis, présentés en plusieurs tailles.', name: 'Supports carrés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs carrés aux coins arrondis' }
 ];
 
+const originalProducts = new Map(products.map(product => [product.id, product]));
+
+function localizeProduct(product) {
+  if (!arabic) return product;
+  const original = originalProducts.get(product.id);
+  const translations = arabicProducts[product.id];
+  const copy = { ...product, label: arabicCategories[product.type] || product.label };
+  for (const [index, key] of ['name', 'description', 'details'].entries()) {
+    copy[key] = product[key + 'Ar'] ||
+      (product[key] === original?.[key] && translations?.[index]) || product[key];
+  }
+  copy.alt = copy.name;
+  return copy;
+}
+
 let managed = false;
 let whatsappNumber = '212666751297';
 
@@ -16,30 +31,52 @@ function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => symbols[character]);
 }
 
+function createRequestId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return hex.replace(/^(........)(....)(....)(....)(............)$/, '$1-$2-$3-$4-$5');
+}
+
+async function fetchJSON(path, options, timeout) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(path, { ...options, signal: controller.signal });
+    const data = await response.json();
+    return { response, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function loadConfiguration() {
   if (!location.protocol.startsWith('http')) return;
   try {
-    const response = await fetch('/api/site', { signal: AbortSignal.timeout(1800) });
+    const { response, data: config } = await fetchJSON('/api/site', {}, 1800);
     if (!response.ok) return;
-    const config = await response.json();
     if (!Array.isArray(config.products) || !config.settings) return;
     products = config.products;
     const { brand, city, phone, instagram, serviceEn, serviceAr1, serviceAr2 } = config.settings;
+    const displayBrand = arabic && brand === 'Ghaith Decor' ? 'غيث ديكور' : brand;
+    const displayCity = arabic && city === 'Ouled Teima, Maroc' ? 'أولاد تايمة، المغرب' : city;
     managed = true;
     whatsappNumber = phone.replace(/[^0-9]/g, '');
     for (const [selector, value] of [
-      ['[data-brand], .footer-brand strong', brand],
-      ['#contact-location', city], ['#contact-phone', phone],
-      ['#hero-service-line', serviceEn],
+      ['[data-brand], .footer-brand strong', displayBrand],
+      ['#contact-location', displayCity], ['#contact-phone', phone],
+      ['#hero-service-line', arabic ? 'القصّ والحفر | نيون LED' : serviceEn],
       ['#services li:nth-child(1)', serviceAr1],
       ['#services li:nth-child(2)', serviceAr2]
     ]) {
       for (const element of document.querySelectorAll(selector)) element.textContent = value;
     }
-    document.querySelector('.header-brand').setAttribute('aria-label', brand + ', accueil');
-    document.title = brand + ' — Rangements & décoration';
+    document.querySelector('.header-brand').setAttribute('aria-label', displayBrand + translate(', accueil', '، الصفحة الرئيسية'));
+    document.title = displayBrand + translate(' — Rangements & décoration', ' — ديكور ووحدات تخزين');
     document.querySelector('.footer-legal').textContent =
-      `© ${new Date().getFullYear()} ${brand} · ${city} · Tous droits réservés`;
+      `© ${new Date().getFullYear()} ${displayBrand} · ${displayCity} · ${translate('Tous droits réservés', 'جميع الحقوق محفوظة')}`;
     for (const link of document.querySelectorAll('a[href*="wa.me/"], a[href^="tel:"], a[href*="instagram.com/"]')) {
       if (link.protocol === 'tel:') link.href = 'tel:+' + whatsappNumber;
       else if (link.hostname === 'wa.me') {
@@ -59,6 +96,7 @@ async function loadConfiguration() {
 
 async function initializeCatalogue() {
   await loadConfiguration();
+  products = products.map(localizeProduct);
 
   const grid = document.querySelector('#products');
   document.querySelector('#catalogue-empty').hidden = products.length > 0;
@@ -83,6 +121,7 @@ async function initializeCatalogue() {
   const cartOrder = document.querySelector('#cart-order');
   const checkout = document.querySelector('#cart-checkout');
   const checkoutHint = document.querySelector('#cart-checkout-hint');
+  const checkoutError = document.querySelector('#cart-checkout-error');
   const customerName = checkout.elements.namedItem('customerName');
   const customerPhone = checkout.elements.namedItem('customerPhone');
   const customerCity = checkout.elements.namedItem('customerCity');
@@ -103,7 +142,9 @@ async function initializeCatalogue() {
   }
 
   function priceLabel(product) {
-    return product.price == null ? 'Prix sur demande' : `${product.price} DH · indicatif`;
+    return product.price == null
+      ? translate('Prix sur demande', 'السعر عند الطلب')
+      : translate(`${product.price} DH · indicatif`, `${product.price} درهم · تقديري`);
   }
 
   function whatsAppLink(message) {
@@ -112,14 +153,14 @@ async function initializeCatalogue() {
 
   function updateAddButton(button, product) {
     const quantity = cart.get(product.id) || 0;
-    const label = quantity ? 'Ajouter un autre' : 'Ajouter au panier';
+    const label = quantity ? translate('Ajouter un autre', 'أضف قطعة أخرى') : translate('Ajouter au panier', 'أضف إلى السلة');
     button.textContent = label;
     button.setAttribute('aria-label', `${label} : ${product.name}`);
   }
 
   function updateCart(product, step) {
     if (step > 0 && cart.get(product.id) === 99) {
-      cartStatus.textContent = `Limite de 99 unités atteinte pour ${product.name}.`;
+      cartStatus.textContent = `${translate('Limite de 99 unités atteinte pour', 'تم بلوغ حد 99 قطعة للمنتج')} ${product.name}.`;
       return;
     }
     const quantity = Math.max(0, Math.min(99, (cart.get(product.id) || 0) + step));
@@ -131,7 +172,9 @@ async function initializeCatalogue() {
       // The cart remains available for the current page when storage is unavailable.
     }
     renderCart();
-    cartStatus.textContent = quantity === 0 ? `${product.name} retiré du panier.` : `${product.name} dans le panier. Quantité : ${quantity}.`;
+    cartStatus.textContent = quantity === 0
+      ? translate(`${product.name} retiré du panier.`, `تم حذف ${product.name} من السلة.`)
+      : translate(`${product.name} dans le panier. Quantité : ${quantity}.`, `${product.name} في السلة. الكمية: ${quantity}.`);
   }
 
   function renderCart() {
@@ -143,7 +186,7 @@ async function initializeCatalogue() {
     }
     if (activeProduct) updateAddButton(dialogAdd, activeProduct);
     cartCount.textContent = count;
-    openCart.setAttribute('aria-label', `Panier, ${count} ${count === 1 ? 'article' : 'articles'}`);
+    openCart.setAttribute('aria-label', translate(`Panier, ${count} ${count === 1 ? 'article' : 'articles'}`, `السلة، عدد القطع: ${count}`));
     cartEmpty.hidden = count > 0;
     cartSummary.hidden = checkout.hidden = count === 0;
     cartItems.innerHTML = selected.map(product => {
@@ -152,18 +195,22 @@ async function initializeCatalogue() {
         <img class="cart-thumbnail" src="${escapeHTML(photoPath(product))}" alt="" width="72" height="72" decoding="async">
         <div class="cart-item-info"><strong>${escapeHTML(product.name)}</strong><p>${priceLabel(product)}</p></div>
         <div class="cart-quantity">
-          <button type="button" data-product="${product.id}" data-step="-1" aria-label="Retirer une unité : ${escapeHTML(product.name)}">−</button>
-          <span aria-label="Quantité">${quantity}</span>
-          <button type="button" data-product="${product.id}" data-step="1" aria-label="Ajouter une unité : ${escapeHTML(product.name)}" ${quantity >= 99 ? 'disabled' : ''}>+</button>
+          <button type="button" data-product="${product.id}" data-step="-1" aria-label="${translate('Retirer une unité', 'احذف قطعة')} : ${escapeHTML(product.name)}">−</button>
+          <span aria-label="${translate('Quantité', 'الكمية')}">${quantity}</span>
+          <button type="button" data-product="${product.id}" data-step="1" aria-label="${translate('Ajouter une unité', 'أضف قطعة')} : ${escapeHTML(product.name)}" ${quantity >= 99 ? 'disabled' : ''}>+</button>
         </div>
       </li>`;
     }).join('');
     const total = selected.reduce((sum, product) => sum + (product.price || 0) * cart.get(product.id), 0);
     const onRequest = selected.some(product => product.price == null);
     cartSummary.textContent = onRequest
-      ? (total ? `Sous-total indicatif : ${total} DH. Certains prix sont sur demande.` : 'Prix à confirmer sur WhatsApp.')
-      : `Total indicatif : ${total} DH.`;
-    if (!count) checkout.reset();
+      ? (total ? translate(`Sous-total indicatif : ${total} DH. Certains prix sont sur demande.`, `المجموع الجزئي: ${total} درهم. بعض الأسعار عند الطلب.`) : translate('Prix à confirmer sur WhatsApp.', 'تُؤكَّد الأسعار عبر واتساب.'))
+      : translate(`Total indicatif : ${total} DH.`, `المجموع التقريبي: ${total} درهم.`);
+    if (!count) {
+      checkout.reset();
+      pendingCheckout = null;
+      checkoutError.hidden = true;
+    }
     updateCheckout();
   }
 
@@ -171,22 +218,27 @@ async function initializeCatalogue() {
     const name = customerName.value.trim();
     const phone = customerPhone.value.trim();
     const city = customerCity.value.trim();
-    const normalizedPhone = phone.replace(/[\s.()-]/g, '');
+    const latinPhone = phone.replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15));
+    const normalizedPhone = latinPhone.replace(/[\s.()-]/g, '');
     const phoneValid = /^\+?[0-9]{8,15}$/.test(normalizedPhone);
-    customerName.setCustomValidity(name ? '' : 'Indiquez votre nom.');
-    customerPhone.setCustomValidity(phoneValid ? '' : 'Vérifiez votre numéro de téléphone.');
-    customerCity.setCustomValidity(city ? '' : 'Indiquez votre ville.');
+    customerName.setCustomValidity(name ? '' : translate('Indiquez votre nom.', 'أدخل اسمك.'));
+    customerPhone.setCustomValidity(phoneValid ? '' : translate('Vérifiez votre numéro de téléphone.', 'تحقق من رقم هاتفك.'));
+    customerCity.setCustomValidity(city ? '' : translate('Indiquez votre ville.', 'أدخل مدينتك.'));
     const ready = cart.size > 0 && checkout.checkValidity();
     cartOrder.hidden = !ready;
     checkoutHint.hidden = ready;
     checkoutHint.textContent = name && phone && city && !phoneValid
-      ? 'Entrez un numéro de téléphone valide, avec 8 à 15 chiffres.'
-      : 'Renseignez les trois champs pour confirmer votre demande.';
-    return ready ? { name, phone, city } : null;
+      ? translate('Entrez un numéro de téléphone valide, avec 8 à 15 chiffres.', 'أدخل رقم هاتف صالحاً من 8 إلى 15 رقماً.')
+      : translate('Renseignez les trois champs pour confirmer votre demande.', 'املأ الحقول الثلاثة لتأكيد طلبك.');
+    return ready ? { name, phone: latinPhone, city } : null;
   }
 
-  checkout.addEventListener('input', updateCheckout);
-  checkout.addEventListener('change', updateCheckout);
+  function checkoutChanged() {
+    checkoutError.hidden = true;
+    updateCheckout();
+  }
+  checkout.addEventListener('input', checkoutChanged);
+  checkout.addEventListener('change', checkoutChanged);
   let pendingCheckout = null;
   let submitting = false;
   checkout.addEventListener('submit', async event => {
@@ -200,14 +252,14 @@ async function initializeCatalogue() {
     const lines = products.filter(product => cart.has(product.id))
       .map(product => `- ${cart.get(product.id)} × ${product.name}`);
     const message = [
-      'Bonjour Ghaith Decor ! Voici ma demande de commande :',
+      translate('Bonjour Ghaith Decor ! Voici ma demande de commande :', 'مرحباً غيث ديكور! هذا طلب الشراء الخاص بي:'),
       ...lines,
       '',
-      `Nom : ${customer.name}`,
-      `Téléphone : ${customer.phone}`,
-      `Ville : ${customer.city}`,
+      `${translate('Nom', 'الاسم')} : ${customer.name}`,
+      `${translate('Téléphone', 'الهاتف')} : ${customer.phone}`,
+      `${translate('Ville', 'المدينة')} : ${customer.city}`,
       '',
-      'Pourriez-vous me confirmer les prix et la disponibilité ?'
+      translate('Pourriez-vous me confirmer les prix et la disponibilité ?', 'هل يمكن تأكيد السعر وتوفّر المنتجات؟')
     ].join('\n');
     if (!managed) {
       window.open(whatsAppLink(message), '_blank', 'noopener');
@@ -215,25 +267,28 @@ async function initializeCatalogue() {
     }
     const items = [...cart].map(([id, quantity]) => ({ id, quantity }));
     const key = JSON.stringify({ ...customer, items });
-    if (pendingCheckout?.key !== key) pendingCheckout = { key, id: crypto.randomUUID() };
-    const error = document.querySelector('#cart-checkout-error');
-    error.hidden = true;
+    if (pendingCheckout?.key !== key) pendingCheckout = { key, id: createRequestId() };
+    checkoutError.hidden = true;
     submitting = cartOrder.disabled = true;
+    const confirmationLabel = cartOrder.textContent;
+    cartOrder.textContent = translate('Enregistrement…', 'جارٍ التسجيل…');
     try {
-      const response = await fetch('/api/requests', {
+      const { response, data } = await fetchJSON('/api/requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: pendingCheckout.id, ...customer, items }),
-        signal: AbortSignal.timeout(7000)
-      });
-      if (!response.ok) throw new Error((await response.json()).error);
+        body: JSON.stringify({ id: pendingCheckout.id, ...customer, items })
+      }, 7000);
+      if (!response.ok) {
+        checkoutError.textContent = (!arabic && data.error) || translate('La demande n’a pas pu être enregistrée. Réessayez.', 'تعذّر تسجيل الطلب. حاول من جديد.');
+        checkoutError.hidden = false;
+        return;
+      }
       window.location.assign(whatsAppLink(message));
-    } catch (cause) {
-      error.textContent = cause.message && cause.name === 'Error'
-        ? cause.message
-        : 'La demande n’a pas pu être enregistrée. Réessayez.';
-      error.hidden = false;
+    } catch {
+      checkoutError.textContent = translate('La demande n’a pas pu être enregistrée. Réessayez.', 'تعذّر تسجيل الطلب. حاول من جديد.');
+      checkoutError.hidden = false;
     } finally {
+      cartOrder.textContent = confirmationLabel;
       submitting = cartOrder.disabled = false;
     }
   });
@@ -276,7 +331,7 @@ async function initializeCatalogue() {
     card.className = 'product';
     card.dataset.type = product.type;
     card.innerHTML = `
-      <button class="product-photo" type="button" aria-label="Voir la fiche : ${escapeHTML(product.name)}" aria-haspopup="dialog" aria-controls="product-dialog">
+      <button class="product-photo" type="button" aria-label="${translate('Voir la fiche', 'عرض تفاصيل المنتج')} : ${escapeHTML(product.name)}" aria-haspopup="dialog" aria-controls="product-dialog">
         <img src="${escapeHTML(photoPath(product))}" alt="${escapeHTML(product.alt)}" loading="lazy" decoding="async">
         <span class="photo-expand" aria-hidden="true">+</span>
       </button>
@@ -286,7 +341,7 @@ async function initializeCatalogue() {
         ${product.details ? `<p class="specs">${escapeHTML(product.details)}</p>` : ''}
         <div class="product-actions">
           <p class="product-price">${priceLabel(product)}</p>
-          <button class="button primary product-add" type="button" data-add-product="${product.id}" aria-label="Ajouter au panier : ${escapeHTML(product.name)}">Ajouter au panier</button>
+          <button class="button primary product-add" type="button" data-add-product="${product.id}" aria-label="${translate('Ajouter au panier', 'أضف إلى السلة')} : ${escapeHTML(product.name)}">${translate('Ajouter au panier', 'أضف إلى السلة')}</button>
         </div>
       </div>`;
     card.querySelector('.product-photo').addEventListener('click', () => showProduct(product));
@@ -348,7 +403,7 @@ async function initializeCatalogue() {
       count++;
     }
     document.querySelector('#catalogue-empty').hidden = count > 0;
-    status.textContent = count === 1 ? '1 produit affiché' : `${count} produits affichés`;
+    status.textContent = translate(count === 1 ? '1 produit affiché' : `${count} produits affichés`, `عدد المنتجات المعروضة: ${count}`);
   });
 
   const categoryMenu = document.querySelector('.category-menu');
@@ -376,7 +431,14 @@ async function initializeCatalogue() {
 
 const mobileNav = document.querySelector('.mobile-nav');
 mobileNav.addEventListener('click', event => {
-  if (event.target.closest('a')) mobileNav.open = false;
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  mobileNav.open = false;
+  const target = document.getElementById(link.hash.slice(1));
+  if (target) {
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
 });
 document.addEventListener('pointerdown', event => {
   if (mobileNav.open && !mobileNav.contains(event.target)) mobileNav.open = false;

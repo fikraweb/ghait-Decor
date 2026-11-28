@@ -11,32 +11,36 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="locale.js" defer></script>
   <script src="catalogue.js" defer></script>
 </head>
 <body class="storefront">
-  <a class="skip" href="#main">Aller au contenu</a>
+  <a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
   <header class="site-header">
     <div class="header wrap">
       <a class="header-brand" href="#" aria-label="Ghaith Decor, accueil">
         <img src="assets/logo.svg" alt="" width="31" height="44">
-        <span><strong data-brand>Ghaith Decor</strong><small>Art &amp; Design</small></span>
+        <span><strong data-brand>Ghaith Decor</strong><small data-i18n="art">Art &amp; Design</small></span>
       </a>
       <nav class="desktop-nav" aria-label="Navigation principale">
-        <a class="nav-home" href="#main">Accueil</a>
-        <a href="#catalogue">Catalogue</a>
-        <a href="#prestations">Nos services</a>
-        <a href="#contact">Contact</a>
+        <a class="nav-home" href="#main" data-i18n="home">Accueil</a>
+        <a href="#catalogue" data-i18n="catalogue">Catalogue</a>
+        <a href="#prestations" data-i18n="services">Nos services</a>
+        <a href="#contact" data-i18n="contact">Contact</a>
       </nav>
-      <a class="button header-whatsapp" href="https://wa.me/212666751297" target="_blank" rel="noopener">Contactez-nous</a>
+      <div class="header-actions">
+        <a class="button header-whatsapp" href="https://wa.me/212666751297" target="_blank" rel="noopener" data-i18n="contactButton">Contactez-nous</a>
+        <a class="language-switch" href="?lang=ar" lang="ar" hreflang="ar" dir="auto">العربية</a>
+      </div>
       <details class="mobile-nav">
         <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
         <nav aria-label="Navigation mobile">
-          <a href="#main">Accueil</a>
-          <a href="#catalogue">Catalogue</a>
-          <a href="#prestations">Nos services</a>
-          <a href="#contact">Contact</a>
+          <a href="#main" data-i18n="home">Accueil</a>
+          <a href="#catalogue" data-i18n="catalogue">Catalogue</a>
+          <a href="#prestations" data-i18n="services">Nos services</a>
+          <a href="#contact" data-i18n="contact">Contact</a>
         </nav>
       </details>
     </div>
@@ -51,34 +55,34 @@
         <div class="wrap hero-layout">
           <div class="hero-copy">
             <p id="hero-service-line" class="hero-service-line" lang="en">Cutting &amp; Engraving | Led Neon</p>
-            <h1 id="hero-title">Donnez vie<br>à vos <em>idées</em></h1>
-            <p class="hero-intro">Décoration intérieure, créations personnalisées, gravure et enseignes LED pour donner forme à vos idées.</p>
+            <h1 id="hero-title"><span data-i18n="heroFirst">Donnez vie</span><br><span data-i18n="heroSecond">à vos </span><em data-i18n="heroThird">idées</em></h1>
+            <p class="hero-intro" data-i18n="heroIntro">Décoration intérieure, créations personnalisées, gravure et enseignes LED pour donner forme à vos idées.</p>
             <div class="hero-actions">
-              <a class="button primary" href="#catalogue">Découvrir nos créations</a>
-              <a class="button outline" href="https://wa.me/212666751297" target="_blank" rel="noopener">Parler sur WhatsApp</a>
+              <a class="button primary" href="#catalogue" data-i18n="creations">Découvrir nos créations</a>
+              <a class="button outline" href="https://wa.me/212666751297" target="_blank" rel="noopener" data-i18n="talk">Parler sur WhatsApp</a>
             </div>
           </div>
           <div class="hero-lockup">
             <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="" width="184" height="250"></div>
-            <p class="hero-wordmark"><strong data-brand>Ghaith Decor</strong><small>Art &amp; Design</small></p>
+            <p class="hero-wordmark"><strong data-brand>Ghaith Decor</strong><small data-i18n="art">Art &amp; Design</small></p>
           </div>
         </div>
         <nav class="wrap hero-shortcuts" aria-label="Explorer nos activités">
           <a href="#decoration">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-8 10 8M5 10v11h14V10m-9 11v-7h4v7"/></svg>
-            <span>Décoration<br>intérieure</span>
+            <span><span data-i18n="decoration">Décoration</span><br><span data-i18n="interior">intérieure</span></span>
           </a>
           <a href="#cnc-neon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v4H5zm4 4 1 6 2 3 2-3 1-6M12 16v3M4 21h16"/></svg>
-            <span>Découpe et<br>gravure CNC</span>
+            <span><span data-i18n="cut">Découpe et</span><br><span data-i18n="engrave">gravure CNC</span></span>
           </a>
           <a href="#cnc-neon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7zm3 0v-4l-2-2m2 2 2-2"/></svg>
-            <span>Néon LED<br>personnalisé</span>
+            <span><span data-i18n="neon">Néon LED</span><br><span data-i18n="personal">personnalisé</span></span>
           </a>
           <a href="#projet">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM2 6h20v4H2zm10 0v15m0-15c-5 0-6-4-3-4 2 0 3 4 3 4s1-4 3-4c3 0 2 4-3 4Z"/></svg>
-            <span>Créations<br>sur mesure</span>
+            <span><span data-i18n="create">Créations</span><br><span data-i18n="custom">sur mesure</span></span>
           </a>
         </nav>
       </div>
@@ -86,29 +90,29 @@
     <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
       <div class="wrap catalogue-layout">
         <aside class="catalogue-sidebar" aria-labelledby="categories-title">
-          <h3 id="categories-title">Catégories</h3>
+          <h3 id="categories-title" data-i18n="categories">Catégories</h3>
           <details class="category-menu" open>
-            <summary>Catégories</summary>
+            <summary data-i18n="categories">Catégories</summary>
             <div class="filters" role="group" aria-labelledby="categories-title" hidden>
-              <button type="button" data-filter="all" aria-pressed="true">Tout</button>
-              <button type="button" data-filter="niches" aria-pressed="false">Niches et étagères</button>
-              <button type="button" data-filter="salle-de-bain" aria-pressed="false">Salle de bain</button>
-              <button type="button" data-filter="accessoires" aria-pressed="false">Accessoires</button>
+              <button type="button" data-filter="all" aria-pressed="true" data-i18n="all">Tout</button>
+              <button type="button" data-filter="niches" aria-pressed="false" data-i18n="shelves">Niches et étagères</button>
+              <button type="button" data-filter="salle-de-bain" aria-pressed="false" data-i18n="bath">Salle de bain</button>
+              <button type="button" data-filter="accessoires" aria-pressed="false" data-i18n="accessories">Accessoires</button>
             </div>
             <div class="quote">
-              <p>Un projet sur mesure&nbsp;?</p>
-              <a class="button outline" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener">Demander un devis</a>
+              <p data-i18n="projectQuestion">Un projet sur mesure&nbsp;?</p>
+              <a class="button outline" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener" data-i18n="quote">Demander un devis</a>
             </div>
           </details>
         </aside>
         <div class="catalogue-content">
           <div class="catalogue-heading">
-            <h2 id="catalogue-title">Le catalogue</h2>
-            <p>Rangements, miroirs et accessoires pour votre intérieur.</p>
+            <h2 id="catalogue-title" data-i18n="catalogueTitle">Le catalogue</h2>
+            <p data-i18n="catalogueIntro">Rangements, miroirs et accessoires pour votre intérieur.</p>
           </div>
           <p id="catalogue-status" class="visually-hidden" role="status"></p>
           <div class="products" id="products"></div>
-          <p id="catalogue-empty" hidden>Aucun produit disponible pour le moment.</p>
+          <p id="catalogue-empty" hidden data-i18n="empty">Aucun produit disponible pour le moment.</p>
           <noscript><p>Contactez-nous sur WhatsApp pour découvrir le catalogue.</p></noscript>
         </div>
       </div>
@@ -117,8 +121,8 @@
       <div class="wrap">
         <div class="services-heading">
           <div class="services-intro">
-            <h2 id="services-title">Nos services</h2>
-            <p>Des pièces de décoration pour la maison et le bureau, des découpes personnalisées et des décors pour vos événements.</p>
+            <h2 id="services-title" data-i18n="services">Nos services</h2>
+            <p data-i18n="servicesIntro">Des pièces de décoration pour la maison et le bureau, des découpes personnalisées et des décors pour vos événements.</p>
           </div>
           <ul id="services" class="services-arabic" lang="ar" dir="rtl">
             <li>ديكورات منزلية ومكتبية مبتكرة</li>
@@ -129,25 +133,25 @@
           <article class="service-card" id="decoration">
             <img src="assets/photo-4.webp" alt="Meuble mural blanc avec miroir et étagères ouvertes" width="720" height="960" loading="lazy" decoding="async">
             <div class="service-copy">
-              <h3>Décoration intérieure</h3>
-              <p>Explorez nos niches, miroirs et rangements muraux pour aménager une salle de bain, organiser un bureau ou mettre en valeur vos objets.</p>
-              <a href="#catalogue">Voir le catalogue</a>
+              <h3 data-i18n="decorTitle">Décoration intérieure</h3>
+              <p data-i18n="decorBody">Explorez nos niches, miroirs et rangements muraux pour aménager une salle de bain, organiser un bureau ou mettre en valeur vos objets.</p>
+              <a href="#catalogue" data-i18n="seeCatalogue">Voir le catalogue</a>
             </div>
           </article>
           <article class="service-card" id="cnc-neon">
             <img src="assets/service-craft.webp" alt="Inspiration de motifs découpés dans du bois et de néon décoratif" width="720" height="900" loading="lazy" decoding="async">
             <div class="service-copy">
-              <h3>Découpe CNC, gravure et néon LED</h3>
-              <p>Vous avez un motif, un prénom à graver ou une idée d’enseigne lumineuse&nbsp;? Envoyez-nous votre croquis ou une image de référence avec les dimensions souhaitées.</p>
-              <a href="#projet">Préparer un projet personnalisé</a>
+              <h3 data-i18n="cncTitle">Découpe CNC, gravure et néon LED</h3>
+              <p data-i18n="cncBody">Vous avez un motif, un prénom à graver ou une idée d’enseigne lumineuse&nbsp;? Envoyez-nous votre croquis ou une image de référence avec les dimensions souhaitées.</p>
+              <a href="#projet" data-i18n="cncAction">Préparer un projet personnalisé</a>
             </div>
           </article>
           <article class="service-card">
             <img src="assets/service-event.webp" alt="Inspiration de décor événementiel avec arches ivoire et fleurs" width="720" height="900" loading="lazy" decoding="async">
             <div class="service-copy">
-              <h3>Décors pour fêtes et événements</h3>
-              <p>Pour préparer un décor de scène ou un fond photo, indiquez-nous le type d’événement, la date, le lieu et les couleurs souhaitées.</p>
-              <a href="#projet">Préparer un décor d’événement</a>
+              <h3 data-i18n="eventTitle">Décors pour fêtes et événements</h3>
+              <p data-i18n="eventBody">Pour préparer un décor de scène ou un fond photo, indiquez-nous le type d’événement, la date, le lieu et les couleurs souhaitées.</p>
+              <a href="#projet" data-i18n="eventAction">Préparer un décor d’événement</a>
             </div>
           </article>
         </div>
@@ -156,36 +160,36 @@
     <section class="project" id="projet" aria-labelledby="project-title">
       <div class="wrap project-layout">
         <div class="project-intro">
-          <h2 id="project-title">Un projet sur mesure&nbsp;?</h2>
-          <p>Quelques informations suffisent pour engager la discussion sur votre projet.</p>
-          <a class="button primary" href="#devis">Demander un devis</a>
+          <h2 id="project-title" data-i18n="projectQuestion">Un projet sur mesure&nbsp;?</h2>
+          <p data-i18n="projectIntro">Quelques informations suffisent pour engager la discussion sur votre projet.</p>
+          <a class="button primary" href="#devis" data-i18n="quote">Demander un devis</a>
         </div>
         <ol class="project-steps">
-          <li class="project-step"><div><h3>Décrivez votre idée</h3><p>Précisez l’usage prévu, le style recherché et les couleurs que vous aimez.</p></div></li>
-          <li class="project-step"><div><h3>Ajoutez les dimensions</h3><p>Joignez une photo de l’espace ou un croquis. Pour un événement, indiquez aussi la date et le lieu.</p></div></li>
-          <li class="project-step"><div><h3>Demandez une estimation</h3><p>Échangez avec nous sur les options, le prix et le délai avant de confirmer votre demande.</p></div></li>
+          <li class="project-step"><div><h3 data-i18n="step1">Décrivez votre idée</h3><p data-i18n="step1Body">Précisez l’usage prévu, le style recherché et les couleurs que vous aimez.</p></div></li>
+          <li class="project-step"><div><h3 data-i18n="step2">Ajoutez les dimensions</h3><p data-i18n="step2Body">Joignez une photo de l’espace ou un croquis. Pour un événement, indiquez aussi la date et le lieu.</p></div></li>
+          <li class="project-step"><div><h3 data-i18n="step3">Demandez une estimation</h3><p data-i18n="step3Body">Échangez avec nous sur les options, le prix et le délai avant de confirmer votre demande.</p></div></li>
         </ol>
       </div>
     </section>
     <section class="faq" id="faq" aria-labelledby="faq-title">
       <div class="wrap faq-layout">
-        <h2 id="faq-title">Questions fréquentes</h2>
+        <h2 id="faq-title" data-i18n="faq">Questions fréquentes</h2>
         <div class="faq-list">
           <details>
-            <summary>Comment commander un article du catalogue&nbsp;?</summary>
-            <p>Ajoutez les articles au panier, choisissez les quantités puis indiquez votre nom, téléphone et ville. Le bouton de confirmation prépare le message dans WhatsApp. Vous pouvez le relire avant de l’envoyer.</p>
+            <summary data-i18n="q1">Comment commander un article du catalogue&nbsp;?</summary>
+            <p data-i18n="a1">Ajoutez les articles au panier, choisissez les quantités puis indiquez votre nom, téléphone et ville. Le bouton de confirmation prépare le message dans WhatsApp. Vous pouvez le relire avant de l’envoyer.</p>
           </details>
           <details>
-            <summary>Que signifie « prix indicatif »&nbsp;?</summary>
-            <p>Le prix affiché vous donne un repère. Le prix définitif et la disponibilité sont à confirmer avec Ghaith Decor.</p>
+            <summary data-i18n="q2">Que signifie « prix indicatif »&nbsp;?</summary>
+            <p data-i18n="a2">Le prix affiché vous donne un repère. Le prix définitif et la disponibilité sont à confirmer avec Ghaith Decor.</p>
           </details>
           <details>
-            <summary>Puis-je demander une autre dimension ou finition&nbsp;?</summary>
-            <p>Oui, vous pouvez nous envoyer votre demande avec les dimensions et la finition souhaitées. Nous vous préciserons les options possibles pour votre projet.</p>
+            <summary data-i18n="q3">Puis-je demander une autre dimension ou finition&nbsp;?</summary>
+            <p data-i18n="a3">Oui, vous pouvez nous envoyer votre demande avec les dimensions et la finition souhaitées. Nous vous préciserons les options possibles pour votre projet.</p>
           </details>
           <details>
-            <summary>Où se trouve Ghaith Decor&nbsp;?</summary>
-            <p>La localisation et les coordonnées à jour sont indiquées dans la <a href="#contact">section Contact</a>.</p>
+            <summary data-i18n="q4">Où se trouve Ghaith Decor&nbsp;?</summary>
+            <p><span data-i18n="a4">La localisation et les coordonnées à jour sont indiquées dans la </span><a href="#contact" data-i18n="contactSection">section Contact</a>.</p>
           </details>
         </div>
       </div>
@@ -193,18 +197,18 @@
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap contact-inner">
         <div class="contact-copy">
-          <p class="eyebrow">Contact · Ghaith Decor</p>
-          <h2 id="contact-title">Une pièce vous plaît&nbsp;?</h2>
-          <p>Vous avez un coup de cœur ou un projet sur mesure&nbsp;? Écrivez-nous pour connaître le prix, vérifier la disponibilité ou passer commande.</p>
+          <p class="eyebrow" data-i18n="contactEyebrow">Contact · Ghaith Decor</p>
+          <h2 id="contact-title" data-i18n="contactTitle">Une pièce vous plaît&nbsp;?</h2>
+          <p data-i18n="contactIntro">Vous avez un coup de cœur ou un projet sur mesure&nbsp;? Écrivez-nous pour connaître le prix, vérifier la disponibilité ou passer commande.</p>
           <div class="contact-actions">
-            <a class="button contact-primary" href="https://wa.me/212666751297" target="_blank" rel="noopener">Discuter sur WhatsApp</a>
-            <a class="button contact-outline" id="devis" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener">Demander un devis</a>
+            <a class="button contact-primary" href="https://wa.me/212666751297" target="_blank" rel="noopener" data-i18n="chat">Discuter sur WhatsApp</a>
+            <a class="button contact-outline" id="devis" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener" data-i18n="quote">Demander un devis</a>
           </div>
           <dl class="contact-details">
-            <div><dt>Localisation</dt><dd id="contact-location">Ouled Teima, Maroc</dd></div>
-            <div><dt>Téléphone</dt><dd><a id="contact-phone" href="tel:+212666751297">+212 666-751297</a></dd></div>
+            <div><dt data-i18n="location">Localisation</dt><dd id="contact-location" data-i18n="cityDefault">Ouled Teima, Maroc</dd></div>
+            <div><dt data-i18n="phone">Téléphone</dt><dd><a id="contact-phone" href="tel:+212666751297">+212 666-751297</a></dd></div>
 
-            <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">@ghaith_decor_56</a></dd></div>
+            <div><dt data-i18n="instagram">Instagram</dt><dd><a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">@ghaith_decor_56</a></dd></div>
           </dl>
         </div>
         <figure class="contact-photo"><img src="assets/contact-interior.webp" alt="" loading="lazy" decoding="async"></figure>
@@ -216,23 +220,23 @@
       <div class="footer-inner">
         <a class="footer-brand" href="#main">
           <img src="assets/logo.svg" alt="" width="29" height="42">
-          <span><strong>Ghaith Decor</strong><small>La beauté commence dans les détails.</small></span>
+          <span><strong>Ghaith Decor</strong><small data-i18n="footerPhrase">La beauté commence dans les détails.</small></span>
         </a>
         <nav class="footer-nav" aria-label="Navigation de pied de page">
-          <a href="#main">Accueil</a>
-          <a href="#catalogue">Catalogue</a>
-          <a href="#prestations">Nos services</a>
-          <a href="#contact">Contact</a>
-          <a href="#devis">Devis sur mesure</a>
-          <a href="#faq">FAQ</a>
+          <a href="#main" data-i18n="home">Accueil</a>
+          <a href="#catalogue" data-i18n="catalogue">Catalogue</a>
+          <a href="#prestations" data-i18n="services">Nos services</a>
+          <a href="#contact" data-i18n="contact">Contact</a>
+          <a href="#devis" data-i18n="footerQuote">Devis sur mesure</a>
+          <a href="#faq" data-i18n="footerFaq">FAQ</a>
         </nav>
         <div class="footer-links">
           <a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">@ghaith_decor_56</a>
-          <a href="https://wa.me/212666751297" target="_blank" rel="noopener">WhatsApp</a>
-          <a href="tel:+212666751297">Appeler</a>
+          <a href="https://wa.me/212666751297" target="_blank" rel="noopener" data-i18n="whatsapp">WhatsApp</a>
+          <a href="tel:+212666751297" data-i18n="call">Appeler</a>
         </div>
       </div>
-      <p class="footer-legal">© 2026 Ghaith Decor · Ouled Teima, Maroc · Tous droits réservés</p>
+      <p class="footer-legal" data-i18n="legal">© 2026 Ghaith Decor · Ouled Teima, Maroc · Tous droits réservés</p>
     </div>
   </footer>
   <div class="floating-actions" aria-label="Panier et WhatsApp">
@@ -241,7 +245,7 @@
     </a>
     <button type="button" class="floating-cart" id="open-cart" aria-haspopup="dialog" aria-controls="cart-dialog" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l2.5 11h11l2.5-7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
-      Panier <span id="cart-count">0</span>
+      <span data-i18n="cart">Panier</span> <span id="cart-count">0</span>
     </button>
   </div>
   <p id="cart-status" class="visually-hidden" role="status"></p>
@@ -255,34 +259,34 @@
         <p id="dialog-description"></p>
         <p id="dialog-details" class="specs"></p>
         <p id="dialog-price" class="product-price"></p>
-        <button class="button" id="dialog-add" type="button">Ajouter au panier</button>
+        <button class="button" id="dialog-add" type="button" data-i18n="add">Ajouter au panier</button>
       </div>
     </div>
   </dialog>
   <dialog id="cart-dialog" aria-labelledby="cart-title">
     <form class="dialog-close" method="dialog"><button class="close" aria-label="Fermer le panier" autofocus>×</button></form>
-    <h2 id="cart-title">Votre panier</h2>
-    <p id="cart-empty">Votre panier est vide.</p>
+    <h2 id="cart-title" data-i18n="yourCart">Votre panier</h2>
+    <p id="cart-empty" data-i18n="emptyCart">Votre panier est vide.</p>
     <ul id="cart-items"></ul>
     <p id="cart-summary" hidden></p>
     <form class="cart-checkout" id="cart-checkout" hidden>
-      <h3>Vos coordonnées</h3>
+      <h3 data-i18n="details">Vos coordonnées</h3>
       <div class="cart-checkout-fields">
-        <label>Nom complet
+        <label><span data-i18n="name">Nom complet</span>
           <input name="customerName" autocomplete="name" maxlength="100" required>
         </label>
-        <label>Téléphone
+        <label><span data-i18n="phone">Téléphone</span>
           <input name="customerPhone" type="tel" autocomplete="tel" maxlength="24" aria-describedby="cart-phone-hint" required>
-          <small id="cart-phone-hint">Exemple : 06 00 00 00 00</small>
+          <small id="cart-phone-hint" data-i18n="phoneExample">Exemple : 06 00 00 00 00</small>
         </label>
-        <label>Ville
+        <label><span data-i18n="city">Ville</span>
           <input name="customerCity" autocomplete="address-level2" maxlength="80" required>
         </label>
       </div>
-      <p id="cart-checkout-hint">Renseignez les trois champs pour confirmer votre demande.</p>
-      <p id="cart-checkout-privacy" hidden>Vos coordonnées servent à enregistrer votre demande et à préparer le message WhatsApp.</p>
+      <p id="cart-checkout-hint" data-i18n="formHint">Renseignez les trois champs pour confirmer votre demande.</p>
+      <p id="cart-checkout-privacy" hidden data-i18n="privacy">Vos coordonnées servent à enregistrer votre demande et à préparer le message WhatsApp.</p>
       <p id="cart-checkout-error" role="alert" hidden></p>
-      <button id="cart-order" class="button primary" type="submit" hidden>Confirmer et demander par WhatsApp</button>
+      <button id="cart-order" class="button primary" type="submit" hidden data-i18n="confirm">Confirmer et demander par WhatsApp</button>
     </form>
   </dialog>
 </body>

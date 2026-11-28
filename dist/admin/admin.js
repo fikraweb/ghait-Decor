@@ -112,6 +112,9 @@ function productForm(product) {
     </label>
     ${field('details', 'Dimensions ou détails', 'maxlength="160"')}
     ${field('alt', 'Texte alternatif de la photo', 'maxlength="160"')}
+    ${field('nameAr', 'Nom en arabe (facultatif)', 'maxlength="100" dir="rtl" lang="ar"')}
+    ${field('detailsAr', 'Détails en arabe (facultatif)', 'maxlength="160" dir="rtl" lang="ar"')}
+    <label class="full">Description en arabe (facultatif)<textarea name="descriptionAr" rows="3" maxlength="600" dir="rtl" lang="ar">${escapeHTML(product.descriptionAr)}</textarea></label>
     <label class="full">Description<textarea name="description" rows="3" maxlength="600">${escapeHTML(product.description)}</textarea></label>
     <label class="full checkbox"><input type="checkbox" name="active" ${product.active ? 'checked' : ''}> Visible dans le catalogue</label>
     <button class="button primary" type="submit">${product.id ? 'Enregistrer' : 'Ajouter le produit'}</button>

@@ -83,6 +83,9 @@ function parseProduct(body, image) {
       (price !== null && (!Number.isInteger(price) || price < 0 || price > 100000))) return null;
   return {
     name, type, label: categories[type], image, price,
+    nameAr: clean(body.nameAr, 100),
+    descriptionAr: clean(body.descriptionAr, 600),
+    detailsAr: clean(body.detailsAr, 160),
     description: clean(body.description, 600),
     details: clean(body.details, 160),
     alt: clean(body.alt, 160) || name
