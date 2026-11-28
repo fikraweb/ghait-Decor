@@ -121,12 +121,39 @@
       <p class="footer-legal">© 2026 Ghaith Decor · Ouled Teima, Maroc · Tous droits réservés</p>
     </div>
   </footer>
+  <div class="floating-actions" aria-label="Panier et WhatsApp">
+    <a class="floating-whatsapp" href="https://wa.me/212666751297" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.93 9.93 0 0 0-8.6 14.9L2 22l5.26-1.38A10 10 0 1 0 12.04 2m0 18.18a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.32a8.22 8.22 0 1 1 6.97 3.86m4.5-6.16c-.24-.12-1.45-.71-1.68-.8-.22-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.22a7.47 7.47 0 0 1-1.38-1.71c-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42l-.47-.01c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05 0 1.2.88 2.37 1 2.54.12.16 1.73 2.65 4.19 3.72.58.25 1.04.4 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.66-1.17.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.29"/></svg>
+    </a>
+    <button type="button" class="floating-cart" id="open-cart" aria-haspopup="dialog" aria-controls="cart-dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l2.5 11h11l2.5-7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      Panier <span id="cart-count">0</span>
+    </button>
+  </div>
+  <p id="cart-status" class="visually-hidden" role="status"></p>
   <dialog id="product-dialog" aria-labelledby="dialog-title">
     <div class="dialog-content">
-      <form method="dialog"><button class="close" aria-label="Fermer la photo" autofocus>×</button></form>
+      <form class="dialog-close" method="dialog"><button class="close" aria-label="Fermer la fiche produit" autofocus>×</button></form>
       <img id="dialog-photo" alt="">
-      <div class="dialog-copy"><h2 id="dialog-title"></h2><p id="dialog-details"></p><a id="dialog-order" class="button primary" target="_blank" rel="noopener">Demander sur WhatsApp</a></div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description"></p>
+        <p id="dialog-details" class="specs"></p>
+        <p id="dialog-price" class="product-price"></p>
+        <div class="product-actions">
+          <button class="button primary" id="dialog-add" type="button">Ajouter au panier</button>
+          <a id="dialog-order" class="product-question" target="_blank" rel="noopener">Demander sur WhatsApp</a>
+        </div>
+      </div>
     </div>
+  </dialog>
+  <dialog id="cart-dialog" aria-labelledby="cart-title">
+    <form class="dialog-close" method="dialog"><button class="close" aria-label="Fermer le panier" autofocus>×</button></form>
+    <h2 id="cart-title">Votre panier</h2>
+    <p id="cart-empty">Votre panier est vide.</p>
+    <ul id="cart-items"></ul>
+    <p id="cart-summary" hidden></p>
+    <a id="cart-order" class="button primary" target="_blank" rel="noopener" hidden>Envoyer le panier sur WhatsApp</a>
   </dialog>
 </body>
 </html>

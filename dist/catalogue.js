@@ -1,11 +1,11 @@
 const products = [
-  { id: 1, name: 'Colonne à niches', type: 'niches', label: 'Niches', alt: 'Deux colonnes à cinq niches avec plantes et sacs' },
-  { id: 2, name: 'Colonne à niches éclairée', type: 'niches', label: 'Niches', alt: 'Colonne blanche avec éclairage dans les niches', details: 'MDF 18 · 170 × 28 cm' },
-  { id: 3, name: 'Miroir avec étagères latérales', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Miroir à cadre effet bois avec étagères à droite', details: '60 × 65 cm' },
-  { id: 4, name: 'Rangement mural avec miroir', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Rangement mural à finition blanche avec miroir et étagères' },
-  { id: 5, name: 'Supports ronds', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs et ronds de plusieurs diamètres' },
-  { id: 6, name: 'Supports festonnés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs à bord festonné de plusieurs tailles' },
-  { id: 7, name: 'Supports carrés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs carrés aux coins arrondis' }
+  { id: 1, description: 'Colonne à cinq niches ouvertes pour ranger des sacs, des plantes ou des objets décoratifs.', name: 'Colonne à niches', type: 'niches', label: 'Niches', alt: 'Deux colonnes à cinq niches avec plantes et sacs' },
+  { id: 2, description: 'Colonne à niches mise en valeur par un éclairage intégré.', name: 'Colonne à niches éclairée', type: 'niches', label: 'Niches', alt: 'Colonne blanche avec éclairage dans les niches', details: 'MDF 18 · 170 × 28 cm', price: 399 },
+  { id: 3, description: 'Miroir à cadre effet bois avec étagères latérales pour les produits de toilette.', name: 'Miroir avec étagères latérales', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Miroir à cadre effet bois avec étagères à droite', details: '60 × 65 cm' },
+  { id: 4, description: 'Meuble mural blanc associant un miroir et des étagères ouvertes.', name: 'Rangement mural avec miroir', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Rangement mural à finition blanche avec miroir et étagères' },
+  { id: 5, description: 'Supports blancs de forme ronde, présentés en plusieurs diamètres.', name: 'Supports ronds', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs et ronds de plusieurs diamètres' },
+  { id: 6, description: 'Supports blancs à bord festonné, présentés en plusieurs tailles.', name: 'Supports festonnés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs à bord festonné de plusieurs tailles' },
+  { id: 7, description: 'Supports blancs carrés aux coins arrondis, présentés en plusieurs tailles.', name: 'Supports carrés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs carrés aux coins arrondis' }
 ];
 
 const grid = document.querySelector('#products');
@@ -16,10 +16,105 @@ const dialogPhoto = document.querySelector('#dialog-photo');
 const dialogTitle = document.querySelector('#dialog-title');
 const dialogDetails = document.querySelector('#dialog-details');
 const dialogOrder = document.querySelector('#dialog-order');
+const dialogDescription = document.querySelector('#dialog-description');
+const dialogPrice = document.querySelector('#dialog-price');
+const dialogAdd = document.querySelector('#dialog-add');
+const openCart = document.querySelector('#open-cart');
+const cartDialog = document.querySelector('#cart-dialog');
+const cartCount = document.querySelector('#cart-count');
+const cartStatus = document.querySelector('#cart-status');
+const cartItems = document.querySelector('#cart-items');
+const cartEmpty = document.querySelector('#cart-empty');
+const cartSummary = document.querySelector('#cart-summary');
+const cartOrder = document.querySelector('#cart-order');
+const cartKey = 'ghaith-decor-cart';
+let activeProduct;
+let cart = readCart();
+
+function readCart() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(cartKey));
+    return new Map(products.flatMap(({ id }) => {
+      const quantity = saved?.[id];
+      return Number.isInteger(quantity) && quantity > 0 ? [[id, Math.min(quantity, 99)]] : [];
+    }));
+  } catch {
+    return new Map();
+  }
+}
+
+function priceLabel(product) {
+  return product.price == null ? 'Prix sur demande' : `${product.price} DH · à confirmer`;
+}
+
+function whatsAppLink(message) {
+  return `https://wa.me/212666751297?text=${encodeURIComponent(message)}`;
+}
+
+function updateCart(product, step) {
+  const quantity = Math.max(0, Math.min(99, (cart.get(product.id) || 0) + step));
+  if (quantity) cart.set(product.id, quantity);
+  else cart.delete(product.id);
+  try {
+    window.localStorage.setItem(cartKey, JSON.stringify(Object.fromEntries(cart)));
+  } catch {
+    // The cart remains available for the current page when storage is unavailable.
+  }
+  renderCart();
+  cartStatus.textContent = quantity === 0 ? `${product.name} retiré du panier.` : `${product.name} dans le panier. Quantité : ${quantity}.`;
+}
+
+function renderCart() {
+  const selected = products.filter(product => cart.has(product.id));
+  const count = [...cart.values()].reduce((total, quantity) => total + quantity, 0);
+  cartCount.textContent = count;
+  openCart.setAttribute('aria-label', `Panier, ${count} ${count === 1 ? 'article' : 'articles'}`);
+  cartEmpty.hidden = count > 0;
+  cartSummary.hidden = cartOrder.hidden = count === 0;
+  cartItems.innerHTML = selected.map(product => {
+    const quantity = cart.get(product.id);
+    return `<li class="cart-item">
+      <div><strong>${product.name}</strong><p>${priceLabel(product)}</p></div>
+      <div class="cart-quantity">
+        <button type="button" data-product="${product.id}" data-step="-1" aria-label="Retirer une unité : ${product.name}">−</button>
+        <span aria-label="Quantité">${quantity}</span>
+        <button type="button" data-product="${product.id}" data-step="1" aria-label="Ajouter une unité : ${product.name}" ${quantity >= 99 ? 'disabled' : ''}>+</button>
+      </div>
+    </li>`;
+  }).join('');
+  const total = selected.reduce((sum, product) => sum + (product.price || 0) * cart.get(product.id), 0);
+  const onRequest = selected.some(product => product.price == null);
+  cartSummary.textContent = onRequest
+    ? (total ? `Sous-total indicatif : ${total} DH. Certains prix sont sur demande.` : 'Prix à confirmer sur WhatsApp.')
+    : `Total indicatif : ${total} DH.`;
+  if (!count) {
+    cartOrder.removeAttribute('href');
+    return;
+  }
+  const lines = selected.map(product => `- ${cart.get(product.id)} × ${product.name}`);
+  cartOrder.href = whatsAppLink(['Bonjour Ghaith Decor ! Voici mon panier :', ...lines, '', 'Pourriez-vous me confirmer les prix et la disponibilité ?'].join('\n'));
+}
+
+openCart.addEventListener('click', () => cartDialog.showModal());
+cartItems.addEventListener('click', event => {
+  const button = event.target.closest('[data-product]');
+  if (!button) return;
+  const product = products.find(item => item.id === Number(button.dataset.product));
+  updateCart(product, Number(button.dataset.step));
+  const replacement = cartItems.querySelector(`[data-product="${product.id}"][data-step="${button.dataset.step}"]:not(:disabled)`);
+  (replacement || cartItems.querySelector('button') || cartDialog.querySelector('.close')).focus();
+});
+window.addEventListener('storage', event => {
+  if (event.key !== cartKey && event.key !== null) return;
+  cart = readCart();
+  renderCart();
+});
+renderCart();
+openCart.hidden = false;
 
 function orderLink(product) {
   const message = `Bonjour Ghaith Decor ! Je suis intéressé(e) par ce produit : ${product.name}. Pourriez-vous me confirmer le prix et la disponibilité ?`;
-  return `https://wa.me/212666751297?text=${encodeURIComponent(message)}`;
+  return whatsAppLink(message);
 }
 
 function photoPath(product) {
@@ -29,7 +124,11 @@ function photoPath(product) {
 function showProduct(product) {
   dialogPhoto.src = photoPath(product);
   dialogPhoto.alt = product.alt;
+  activeProduct = product;
   dialogTitle.textContent = product.name;
+  dialogDescription.textContent = product.description;
+  dialogPrice.textContent = priceLabel(product);
+  dialogAdd.textContent = 'Ajouter au panier';
   dialogDetails.textContent = product.details || '';
   dialogDetails.hidden = !product.details;
   dialogOrder.href = orderLink(product);
@@ -48,10 +147,21 @@ for (const product of products) {
     <div class="product-info">
       <p class="category">${product.label}</p>
       <h3>${product.name}</h3>
+      <p class="product-description">${product.description}</p>
       ${product.details ? `<p class="specs">${product.details}</p>` : ''}
-      <a href="${orderLink(product)}" target="_blank" rel="noopener" aria-label="Demander sur WhatsApp : ${product.name}">Demander sur WhatsApp</a>
+      <div class="product-actions">
+        <p class="product-price">${priceLabel(product)}</p>
+        <button class="button primary product-add" type="button" aria-label="Ajouter au panier : ${product.name}">Ajouter au panier</button>
+        <a class="product-question" href="${orderLink(product)}" target="_blank" rel="noopener" aria-label="Demander sur WhatsApp : ${product.name}">Demander sur WhatsApp</a>
+      </div>
     </div>`;
-  card.querySelector('button').addEventListener('click', () => showProduct(product));
+  card.querySelector('.product-photo').addEventListener('click', () => showProduct(product));
+  const add = card.querySelector('.product-add');
+  add.addEventListener('click', () => {
+    updateCart(product, 1);
+    add.textContent = 'Ajouter un autre';
+    add.setAttribute('aria-label', `Ajouter un autre : ${product.name}`);
+  });
   grid.append(card);
 }
 
@@ -107,6 +217,16 @@ filters.addEventListener('click', (event) => {
 });
 
 filters.hidden = false;
-dialog.addEventListener('click', (event) => {
-  if (event.target === dialog) dialog.close();
+dialogAdd.addEventListener('click', () => {
+  updateCart(activeProduct, 1);
+  dialogAdd.textContent = 'Ajouter un autre';
 });
+for (const modal of [dialog, cartDialog]) {
+  modal.addEventListener('click', event => {
+    if (event.target !== modal) return;
+    const { left, right, top, bottom } = modal.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      modal.close();
+    }
+  });
+}

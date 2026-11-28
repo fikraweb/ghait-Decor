@@ -166,7 +166,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .category, .specs { font-size: .875rem; color: var(--muted) }
 .category { align-self: flex-start; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; background: #f7efe0 }
 .product h3 { font-size: clamp(1.65rem, 2.7vw, 2.35rem); line-height: 1.04; margin-block: .35rem .25rem }
-.product-info a { align-self: flex-start; padding-block: .7rem .1rem; margin-top: auto; font-size: .875rem; font-weight: 700; color: var(--olive) }
+.product-description { margin: .35rem 0; color: var(--muted); font-size: .9rem; line-height: 1.45 }
+.product-actions { display: grid; justify-items: start; gap: .5rem }
+.product-info .product-actions { margin-top: auto; padding-top: .65rem }
+.product-price, .dialog-copy .product-price { color: var(--olive); font-weight: 700 }
+.product-actions .button { padding-inline: .85rem; text-align: center }
+.product-question { font-size: .875rem; font-weight: 600; color: var(--olive) }
 .contact, .footer { background: #252019; color: #fbf2e2 }
 .contact { position: relative; isolation: isolate; padding-block: clamp(3rem, 6.5vw, 6.5rem); overflow: hidden }
 .contact::before { position: absolute; z-index: -1; inset: 0 0 0 47%; background: linear-gradient(90deg, #252019, #25201978), url("assets/contact-interior.webp") center / cover; content: "" }
@@ -198,15 +203,44 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .footer-nav a, .footer-links a { text-decoration-color: transparent }
 .footer-nav a:hover, .footer-links a:hover { text-decoration-color: #e5bd7d }
 .footer-legal { padding-top: .75rem; border-top: 1px solid #a8885a5c; text-align: center }
-dialog { width: min(92vw, 860px); max-height: 90dvh; padding: 0; border: 0; background: var(--white); color: var(--ink) }
+.floating-actions {
+  position: fixed;
+  z-index: 3;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .55rem;
+}
+.floating-actions svg { width: 23px; height: 23px; flex: 0 0 23px }
+.floating-actions > * { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; border: 1px solid #fff7e8; box-shadow: 0 4px 16px #23170b54 }
+.floating-whatsapp { width: 48px; background: #116c42; color: #fff }
+.floating-whatsapp:hover { background: #0b5131 }
+.floating-cart { gap: .45rem; padding: .35rem .55rem .35rem .75rem; background: #4a331d; color: #fff5e4; font-weight: 700; font-size: .875rem }
+.floating-cart:hover { background: #664724 }
+#cart-count { display: grid; place-items: center; min-width: 25px; min-height: 25px; padding-inline: .25rem; border-radius: 999px; background: #f1d49a; color: #352319 }
+.footer { padding-bottom: max(1.2rem, calc(env(safe-area-inset-bottom) + 3.8rem)) }
+dialog { width: min(92vw, 860px); max-height: 90dvh; padding: 0; border: 0; border-radius: 1rem; background: var(--white); color: var(--ink) }
 dialog::backdrop { background: #21170fd1 }
-.dialog-content { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center }
-.dialog-content img { width: 100%; max-height: 85dvh; object-fit: contain; background: #ece8df }
-.dialog-copy { padding: 2rem }
-.dialog-copy h2 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1 }
+.dialog-content { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center }
+.dialog-content img { width: 100%; height: min(72dvh, 560px); object-fit: contain; background: #ece8df }
+.dialog-copy { padding: 2.8rem 2rem 2rem }
+.dialog-copy h2, #cart-title { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1 }
 .dialog-copy p { margin-top: .6rem; color: var(--muted) }
-.dialog-copy .button { margin-top: 1.25rem }
-.close { position: absolute; top: .65rem; right: .65rem; display: grid; place-items: center; width: 44px; height: 44px; background: var(--white); border: 1px solid var(--line); font-size: 1.7rem; line-height: 1 }
+.dialog-copy .product-actions { margin-top: .9rem }
+.dialog-close { position: absolute; top: .65rem; right: .65rem; z-index: 1; margin: 0 }
+.close { display: grid; place-items: center; width: 44px; height: 44px; background: var(--white); border: 1px solid var(--line); border-radius: 50%; font-size: 1.7rem; line-height: 1 }
+#cart-dialog { width: min(92vw, 34rem); padding: clamp(1rem, 4vw, 1.8rem) }
+#cart-title { padding-right: 2.6rem }
+#cart-empty, #cart-summary { margin-top: .85rem; color: var(--muted) }
+#cart-items { list-style: none; padding: 0; margin: .85rem 0 0 }
+.cart-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .65rem; border-bottom: 1px solid var(--line) }
+.cart-item p { color: var(--muted); font-size: .875rem }
+.cart-quantity { display: flex; align-items: center; gap: .45rem }
+.cart-quantity button { min-width: 44px; min-height: 44px; background: var(--paper); border: 1px solid var(--line); border-radius: .5rem }
+.cart-quantity button:disabled { opacity: .5; cursor: default }
+#cart-order { margin-top: 1rem }
 @media (max-width: 950px) {
   .wrap { width: calc(100% - 4rem) }
   .catalogue .products { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -231,7 +265,7 @@ dialog::backdrop { background: #21170fd1 }
   .contact-inner { grid-template-columns: minmax(0, 1fr) }
   .contact::before { display: none }
   .dialog-content { grid-template-columns: 1fr }
-  .dialog-content img { max-height: 49dvh }
+  .dialog-content img { height: min(44dvh, 360px) }
   .dialog-copy { padding: 1.15rem }
 }
 @media (max-width: 355px) {
