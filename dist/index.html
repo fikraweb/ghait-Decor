@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="catalogue.js" defer></script>
 </head>
@@ -24,7 +24,9 @@
         <span>Ghaith Decor</span>
       </a>
       <nav aria-label="Navigation principale">
+        <a href="#main">Accueil</a>
         <a href="#catalogue">Catalogue</a>
+        <a href="#services">Nos services</a>
         <a href="#contact">Contact</a>
       </nav>
       <a class="button header-whatsapp" href="https://wa.me/212666751297" target="_blank" rel="noopener">WhatsApp</a>
@@ -33,34 +35,46 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-stage">
-        <figure class="hero-photo"><img src="assets/photo-4.webp" alt="Rangement mural blanc avec miroir" width="720" height="960" fetchpriority="high"></figure>
+        <img class="hero-photo" src="assets/hero-interior.webp" alt="" fetchpriority="high">
         <div class="hero-lockup" data-enter>
-          <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="" width="184" height="250"></div>
-          <h1 id="hero-title"><strong>GHAITH</strong> <em>Decor</em></h1>
-          <p class="hero-slogan">La beauté commence dans les détails.</p>
-          <ul class="hero-services" aria-label="Nos services">
+          <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="Ghaith Decor" width="184" height="250"></div>
+          <h1 id="hero-title">La beauté commence dans les détails.</h1>
+          <ul id="services" class="hero-services" aria-label="Nos services">
             <li lang="en">Cutting &amp; Engraving | Led Neon</li>
             <li lang="ar" dir="rtl">ديكورات منزلية ومكتبية مبتكرة</li>
             <li lang="ar" dir="rtl">تجهيز منصات الحفلات والمناسبات</li>
           </ul>
-          <a class="button hero-action" href="#catalogue">Explorer le catalogue</a>
+          <div class="hero-actions">
+            <a class="button primary" href="#catalogue">Découvrir le catalogue</a>
+            <a class="button outline" href="https://wa.me/212666751297" target="_blank" rel="noopener">Contactez-nous</a>
+          </div>
         </div>
       </div>
     </section>
     <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
-      <div class="wrap">
-        <div class="catalogue-heading">
-          <h2 id="catalogue-title">Le catalogue</h2>
-          <div class="filters" role="group" aria-label="Filtrer le catalogue" hidden>
+      <div class="wrap catalogue-layout">
+        <aside class="catalogue-sidebar" aria-labelledby="categories-title">
+          <h3 id="categories-title">Catégories</h3>
+          <div class="filters" role="group" aria-labelledby="categories-title" hidden>
             <button type="button" data-filter="all" aria-pressed="true">Tout</button>
-            <button type="button" data-filter="niches" aria-pressed="false">Niches</button>
+            <button type="button" data-filter="niches" aria-pressed="false">Niches et étagères</button>
             <button type="button" data-filter="salle-de-bain" aria-pressed="false">Salle de bain</button>
             <button type="button" data-filter="accessoires" aria-pressed="false">Accessoires</button>
           </div>
+          <div class="quote">
+            <p>Un projet sur mesure&nbsp;?</p>
+            <a class="button outline" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener">Demander un devis</a>
+          </div>
+        </aside>
+        <div class="catalogue-content">
+          <div class="catalogue-heading">
+            <h2 id="catalogue-title">Le catalogue</h2>
+            <p>Rangements, miroirs et accessoires pour votre intérieur.</p>
+          </div>
+          <p id="catalogue-status" class="visually-hidden" role="status"></p>
+          <div class="products" id="products"></div>
+          <noscript><p>Contactez-nous sur WhatsApp pour découvrir le catalogue.</p></noscript>
         </div>
-        <p id="catalogue-status" class="visually-hidden" role="status"></p>
-        <div class="products" id="products"></div>
-        <noscript><p>Contactez-nous sur WhatsApp pour découvrir le catalogue.</p></noscript>
       </div>
     </section>
     <section class="contact" id="contact">
