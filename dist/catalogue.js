@@ -327,6 +327,7 @@ async function initializeCatalogue() {
     : null;
 
   for (const card of grid.children) cardObserver?.observe(card);
+  for (const section of document.querySelectorAll('.service-card, .project-step')) cardObserver?.observe(section);
 
   filters.addEventListener('click', (event) => {
     const button = event.target.closest('[data-filter]');

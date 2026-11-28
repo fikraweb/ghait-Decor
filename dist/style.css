@@ -172,6 +172,44 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .product-info .product-actions { margin-top: auto; padding-top: .65rem }
 .product-price, .dialog-copy .product-price { color: var(--olive); font-weight: 700 }
 .product-actions .button { padding-inline: .85rem; text-align: center }
+.services-section, .project, .faq { padding-block: clamp(3rem, 7vw, 6.5rem); scroll-margin-top: 1rem }
+.services-section { background: #fffaf1 }
+.services-heading { max-width: 38rem; margin-bottom: clamp(1.25rem, 3vw, 2.2rem) }
+.services-heading h2, .project h2, .faq h2 { font-size: clamp(2.65rem, 5.1vw, 5rem); line-height: .98; letter-spacing: -.025em }
+.services-heading p, .project-intro p { margin-top: .85rem; color: var(--muted) }
+.services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 1.5rem) }
+.service-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: var(--white) }
+.service-card img { width: 100%; height: auto; aspect-ratio: 5/4; object-fit: cover; background: #e8dac4 }
+.service-copy { flex: 1; display: grid; align-content: start; grid-template-rows: auto 1fr auto; gap: .7rem; padding: clamp(1rem, 2vw, 1.45rem) }
+.service-copy h3, .project-step h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.02 }
+.service-copy p, .project-step p, .faq-list p { color: var(--muted) }
+.service-copy a, .faq-list a { color: var(--olive); font-weight: 700 }
+.service-copy a { width: fit-content; margin-top: .3rem }
+.project { border-block: 1px solid var(--line); background: #efe3d0 }
+.project-layout, .faq-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.25rem, 7vw, 6.5rem); align-items: start }
+.project-intro .button { margin-top: 1.25rem }
+.project-steps { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; counter-reset: project-step }
+.project-step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .8rem; padding: .95rem; border: 1px solid var(--line); border-radius: .65rem; background: #fbf6ed; counter-increment: project-step }
+.project-step::before { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #e6c999; color: #492f16; font-weight: 800; content: counter(project-step) }
+.project-step p { margin-top: .3rem }
+.faq { background: #f9f5ed }
+.faq-list { border-top: 1px solid #d5bc94 }
+.faq-list details { border-bottom: 1px solid #d5bc94 }
+.faq-list summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .7rem; align-items: center; padding: 1rem 0; list-style: none; cursor: pointer; font-weight: 700 }
+.faq-list summary::-webkit-details-marker { display: none }
+.faq-list summary::after { color: var(--olive); font-size: 1.25rem; line-height: 1; content: "+" }
+.faq-list details[open] summary::after { content: "−" }
+.faq-list p { padding-bottom: 1rem }
+@media (max-width: 760px) {
+  .services-grid { grid-template-columns: minmax(0, 1fr) }
+  .service-card { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) }
+  .service-card img { height: 100%; min-height: 10rem; aspect-ratio: auto }
+  .project-layout, .faq-layout { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 470px) {
+  .service-card { grid-template-columns: minmax(0, 1fr) }
+  .service-card img { height: auto; min-height: 0; aspect-ratio: 16/10 }
+}
 .contact, .footer { background: #252019; color: #fbf2e2 }
 .contact { position: relative; isolation: isolate; padding-block: clamp(3rem, 6.5vw, 6.5rem); overflow: hidden }
 .contact::before { position: absolute; z-index: -1; inset: 0 0 0 47%; background: linear-gradient(90deg, #252019, #25201978), url("assets/contact-interior.webp") center / cover; content: "" }
