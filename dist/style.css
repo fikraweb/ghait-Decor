@@ -87,6 +87,19 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
   color: #f6dfb2;
   animation: enter .65s .17s var(--ease) both;
 }
+.hero-services {
+  display: grid;
+  gap: .25rem;
+  margin: 1rem 0 0;
+  padding: .85rem .5rem 0;
+  max-width: 100%;
+  list-style: none;
+  border-top: 1px solid #e4bd7966;
+  color: #fff6e2;
+  font-size: 1rem;
+  animation: enter .65s .2s var(--ease) both;
+}
+.hero-services li[lang="ar"] { font-family: "Noto Naskh Arabic", Tahoma, serif; font-size: 1.2rem; line-height: 1.45 }
 .hero-action { margin-top: 1.35rem; border-color: #bd9b62; color: #fff6e2; animation: enter .65s .22s var(--ease) both }
 .hero-action:hover { background: #e8c487; color: #211c15 }
 .hero-action:focus-visible { outline-color: #f6dfb2 }
@@ -129,6 +142,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .contact { padding-block: clamp(3.5rem, 9vw, 8rem) }
 .contact-inner { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem }
 .contact h2 + p { color: var(--muted); margin-top: 1rem; max-width: 52ch }
+.contact-details { display: grid; gap: .3rem; list-style: none; padding: 0; margin: 1rem 0 0 }
 .contact .button { flex-shrink: 0 }
 .footer { border-top: 1px solid var(--line); padding-block: 1.25rem }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem }
