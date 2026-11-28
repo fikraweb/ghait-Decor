@@ -80,23 +80,50 @@
         </div>
       </div>
     </section>
-    <section class="contact" id="contact">
+    <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap contact-inner">
-        <div><p class="eyebrow">CONTACT GHAITH DECOR</p><h2>Une pièce vous plaît&nbsp;?</h2><p>Envoyez-nous un message pour connaître le prix, la disponibilité ou passer commande.</p>
-          <ul class="contact-details">
-            <li>📍 Ouled Teima, Maroc</li>
-            <li>📞 <a href="tel:+212668616851">Appeler le 06 68 61 68 51</a></li>
-          </ul>
+        <div class="contact-copy">
+          <p class="eyebrow">Contact · Ghaith Decor</p>
+          <h2 id="contact-title">Une pièce vous plaît&nbsp;?</h2>
+          <p>Vous avez un coup de cœur ou un projet sur mesure&nbsp;? Écrivez-nous pour connaître le prix, vérifier la disponibilité ou passer commande.</p>
+          <div class="contact-actions">
+            <a class="button contact-primary" href="https://wa.me/212666751297" target="_blank" rel="noopener">Discuter sur WhatsApp</a>
+            <a class="button contact-outline" id="devis" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener">Demander un devis</a>
+          </div>
+          <dl class="contact-details">
+            <div><dt>Localisation</dt><dd>Ouled Teima, Maroc</dd></div>
+            <div><dt>Téléphone</dt><dd><a href="tel:+212668616851">+212 668 616 851</a></dd></div>
+            <div><dt>WhatsApp</dt><dd><a href="https://wa.me/212666751297" target="_blank" rel="noopener">+212 666 751 297</a></dd></div>
+            <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">@ghaith_decor_56</a></dd></div>
+          </dl>
         </div>
-        <a class="button primary" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20me%20renseigner%20sur%20vos%20produits." target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+        <figure class="contact-photo"><img src="assets/contact-interior.webp" alt="" loading="lazy" decoding="async"></figure>
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap footer-inner">
-    <a class="brand" href="#"><img src="assets/logo.svg" alt="" width="28" height="40"><span><strong>GHAITH</strong> Decor</span></a>
-    <a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">@ghaith_decor_56</a>
-    <a href="https://wa.me/212666751297" target="_blank" rel="noopener">+212 666 751 297</a>
-  </div></footer>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <a class="footer-brand" href="#main">
+          <img src="assets/logo.svg" alt="" width="29" height="42">
+          <span><strong>Ghaith Decor</strong><small>La beauté commence dans les détails.</small></span>
+        </a>
+        <nav class="footer-nav" aria-label="Navigation de pied de page">
+          <a href="#main">Accueil</a>
+          <a href="#catalogue">Catalogue</a>
+          <a href="#services">Nos services</a>
+          <a href="#contact">Contact</a>
+          <a href="#devis">Devis sur mesure</a>
+        </nav>
+        <div class="footer-links">
+          <a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">@ghaith_decor_56</a>
+          <a href="https://wa.me/212666751297" target="_blank" rel="noopener" aria-label="WhatsApp +212 666 751 297">+212 666 751 297</a>
+          <a href="tel:+212668616851" aria-label="Appeler le +212 668 616 851">+212 668 616 851</a>
+        </div>
+      </div>
+      <p class="footer-legal">© 2026 Ghaith Decor · Ouled Teima, Maroc · Tous droits réservés</p>
+    </div>
+  </footer>
   <dialog id="product-dialog" aria-labelledby="dialog-title">
     <div class="dialog-content">
       <form method="dialog"><button class="close" aria-label="Fermer la photo" autofocus>×</button></form>
