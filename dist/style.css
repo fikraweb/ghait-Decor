@@ -157,6 +157,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .contact-outline:hover { background: #4b3a26 }
 .contact-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: 1.5rem 0 0 }
 .contact-details > div { min-width: 0; padding: .73rem .85rem; border: 1px solid #a8885a5c; background: #fff5de0a; border-radius: .65rem }
+.contact-details > div:last-child { grid-column: 1 / -1 }
 .contact-details dt { font-size: .85rem; color: #d6ba90 }
 .contact-details dd { margin: .12rem 0 0; overflow-wrap: anywhere }
 .contact-details a { text-decoration-color: transparent }
