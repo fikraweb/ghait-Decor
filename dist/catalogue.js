@@ -1,11 +1,11 @@
 const products = [
-  { id: 1, description: 'Colonne à cinq niches ouvertes pour ranger des sacs, des plantes ou des objets décoratifs.', name: 'Colonne à niches', type: 'niches', label: 'Niches', alt: 'Deux colonnes à cinq niches avec plantes et sacs' },
+  { id: 1, price: 299, description: 'Colonne à cinq niches ouvertes pour ranger des sacs, des plantes ou des objets décoratifs.', name: 'Colonne à niches', type: 'niches', label: 'Niches', alt: 'Deux colonnes à cinq niches avec plantes et sacs' },
   { id: 2, description: 'Colonne à niches mise en valeur par un éclairage intégré.', name: 'Colonne à niches éclairée', type: 'niches', label: 'Niches', alt: 'Colonne blanche avec éclairage dans les niches', details: 'MDF 18 · 170 × 28 cm', price: 399 },
-  { id: 3, description: 'Miroir à cadre effet bois avec étagères latérales pour les produits de toilette.', name: 'Miroir avec étagères latérales', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Miroir à cadre effet bois avec étagères à droite', details: '60 × 65 cm' },
-  { id: 4, description: 'Meuble mural blanc associant un miroir et des étagères ouvertes.', name: 'Rangement mural avec miroir', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Rangement mural à finition blanche avec miroir et étagères' },
-  { id: 5, description: 'Supports blancs de forme ronde, présentés en plusieurs diamètres.', name: 'Supports ronds', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs et ronds de plusieurs diamètres' },
-  { id: 6, description: 'Supports blancs à bord festonné, présentés en plusieurs tailles.', name: 'Supports festonnés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs à bord festonné de plusieurs tailles' },
-  { id: 7, description: 'Supports blancs carrés aux coins arrondis, présentés en plusieurs tailles.', name: 'Supports carrés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs carrés aux coins arrondis' }
+  { id: 3, price: 349, description: 'Miroir à cadre effet bois avec étagères latérales pour les produits de toilette.', name: 'Miroir avec étagères latérales', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Miroir à cadre effet bois avec étagères à droite', details: '60 × 65 cm' },
+  { id: 4, price: 479, description: 'Meuble mural blanc associant un miroir et des étagères ouvertes.', name: 'Rangement mural avec miroir', type: 'salle-de-bain', label: 'Salle de bain', alt: 'Rangement mural à finition blanche avec miroir et étagères' },
+  { id: 5, price: 79, description: 'Supports blancs de forme ronde, présentés en plusieurs diamètres.', name: 'Supports ronds', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs et ronds de plusieurs diamètres' },
+  { id: 6, price: 89, description: 'Supports blancs à bord festonné, présentés en plusieurs tailles.', name: 'Supports festonnés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs à bord festonné de plusieurs tailles' },
+  { id: 7, price: 85, description: 'Supports blancs carrés aux coins arrondis, présentés en plusieurs tailles.', name: 'Supports carrés', type: 'accessoires', label: 'Accessoires', alt: 'Supports blancs carrés aux coins arrondis' }
 ];
 
 const grid = document.querySelector('#products');
@@ -49,7 +49,7 @@ function readCart() {
 }
 
 function priceLabel(product) {
-  return product.price == null ? 'Prix sur demande' : `${product.price} DH · à confirmer`;
+  return product.price == null ? 'Prix sur demande' : `${product.price} DH · indicatif`;
 }
 
 function whatsAppLink(message) {
