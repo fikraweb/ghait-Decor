@@ -28,11 +28,11 @@ async function loadConfiguration() {
     managed = true;
     whatsappNumber = phone.replace(/[^0-9]/g, '');
     for (const [selector, value] of [
-      ['.header-brand span, .footer-brand strong, #hero-title', brand],
+      ['[data-brand], .footer-brand strong', brand],
       ['#contact-location', city], ['#contact-phone', phone],
-      ['#services li:nth-child(1)', serviceEn],
-      ['#services li:nth-child(2)', serviceAr1],
-      ['#services li:nth-child(3)', serviceAr2]
+      ['#hero-service-line', serviceEn],
+      ['#services li:nth-child(1)', serviceAr1],
+      ['#services li:nth-child(2)', serviceAr2]
     ]) {
       for (const element of document.querySelectorAll(selector)) element.textContent = value;
     }
@@ -374,4 +374,17 @@ async function initializeCatalogue() {
 
 }
 
+const mobileNav = document.querySelector('.mobile-nav');
+mobileNav.addEventListener('click', event => {
+  if (event.target.closest('a')) mobileNav.open = false;
+});
+document.addEventListener('pointerdown', event => {
+  if (mobileNav.open && !mobileNav.contains(event.target)) mobileNav.open = false;
+});
+mobileNav.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && mobileNav.open) {
+    mobileNav.open = false;
+    mobileNav.querySelector('summary').focus();
+  }
+});
 initializeCatalogue();

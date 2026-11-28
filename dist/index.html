@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="catalogue.js" defer></script>
 </head>
@@ -21,37 +21,66 @@
     <div class="header wrap">
       <a class="header-brand" href="#" aria-label="Ghaith Decor, accueil">
         <img src="assets/logo.svg" alt="" width="31" height="44">
-        <span>Ghaith Decor</span>
+        <span><strong data-brand>Ghaith Decor</strong><small>Art &amp; Design</small></span>
       </a>
-      <nav aria-label="Navigation principale">
-        <a href="#main">Accueil</a>
+      <nav class="desktop-nav" aria-label="Navigation principale">
+        <a class="nav-home" href="#main">Accueil</a>
         <a href="#catalogue">Catalogue</a>
         <a href="#prestations">Nos services</a>
         <a href="#contact">Contact</a>
       </nav>
       <a class="button header-whatsapp" href="https://wa.me/212666751297" target="_blank" rel="noopener">Contactez-nous</a>
+      <details class="mobile-nav">
+        <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
+        <nav aria-label="Navigation mobile">
+          <a href="#main">Accueil</a>
+          <a href="#catalogue">Catalogue</a>
+          <a href="#prestations">Nos services</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </details>
     </div>
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-stage">
         <picture class="hero-backdrop">
-          <source media="(max-width: 700px)" srcset="assets/hero-mobile.webp">
-          <img class="hero-photo" src="assets/hero-interior.webp" alt="" fetchpriority="high">
+          <source media="(max-width: 700px)" srcset="assets/showroom-mobile.webp">
+          <img class="hero-photo" src="assets/showroom-desktop.webp" alt="" fetchpriority="high">
         </picture>
-        <div class="hero-lockup" data-enter>
-          <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="" width="184" height="250"></div>
-          <h1 id="hero-title" class="visually-hidden">Ghaith Decor</h1>
-          <ul id="services" class="hero-services" aria-label="Nos services">
-            <li lang="en">Cutting &amp; Engraving | Led Neon</li>
-            <li lang="ar" dir="rtl">ديكورات منزلية ومكتبية مبتكرة</li>
-            <li lang="ar" dir="rtl">تجهيز منصات الحفلات والمناسبات</li>
-          </ul>
-          <div class="hero-actions">
-            <a class="button primary" href="#catalogue">Découvrir le catalogue</a>
-            <a class="button outline" href="https://wa.me/212666751297" target="_blank" rel="noopener">Discuter sur WhatsApp</a>
+        <div class="wrap hero-layout">
+          <div class="hero-copy">
+            <p id="hero-service-line" class="hero-service-line" lang="en">Cutting &amp; Engraving | Led Neon</p>
+            <h1 id="hero-title">Donnez vie<br>à vos <em>idées</em></h1>
+            <p class="hero-intro">Décoration intérieure, créations personnalisées, gravure et enseignes LED pour donner forme à vos idées.</p>
+            <div class="hero-actions">
+              <a class="button primary" href="#catalogue">Découvrir nos créations</a>
+              <a class="button outline" href="https://wa.me/212666751297" target="_blank" rel="noopener">Parler sur WhatsApp</a>
+            </div>
+          </div>
+          <div class="hero-lockup">
+            <div class="hero-emblem"><img src="assets/logo-3d.svg" alt="" width="184" height="250"></div>
+            <p class="hero-wordmark"><strong data-brand>Ghaith Decor</strong><small>Art &amp; Design</small></p>
           </div>
         </div>
+        <nav class="wrap hero-shortcuts" aria-label="Explorer nos activités">
+          <a href="#decoration">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-8 10 8M5 10v11h14V10m-9 11v-7h4v7"/></svg>
+            <span>Décoration<br>intérieure</span>
+          </a>
+          <a href="#cnc-neon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v4H5zm4 4 1 6 2 3 2-3 1-6M12 16v3M4 21h16"/></svg>
+            <span>Découpe et<br>gravure CNC</span>
+          </a>
+          <a href="#cnc-neon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7zm3 0v-4l-2-2m2 2 2-2"/></svg>
+            <span>Néon LED<br>personnalisé</span>
+          </a>
+          <a href="#projet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM2 6h20v4H2zm10 0v15m0-15c-5 0-6-4-3-4 2 0 3 4 3 4s1-4 3-4c3 0 2 4-3 4Z"/></svg>
+            <span>Créations<br>sur mesure</span>
+          </a>
+        </nav>
       </div>
     </section>
     <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
@@ -89,9 +118,13 @@
         <div class="services-heading">
           <h2 id="services-title">Nos services</h2>
           <p>Des pièces de décoration pour la maison et le bureau, des découpes personnalisées et des décors pour vos événements.</p>
+          <ul id="services" class="services-arabic" lang="ar" dir="rtl">
+            <li>ديكورات منزلية ومكتبية مبتكرة</li>
+            <li>تجهيز منصات الحفلات والمناسبات</li>
+          </ul>
         </div>
         <div class="services-grid">
-          <article class="service-card">
+          <article class="service-card" id="decoration">
             <img src="assets/photo-4.webp" alt="Meuble mural blanc avec miroir et étagères ouvertes" width="720" height="960" loading="lazy" decoding="async">
             <div class="service-copy">
               <h3>Décoration intérieure</h3>
@@ -99,7 +132,7 @@
               <a href="#catalogue">Voir le catalogue</a>
             </div>
           </article>
-          <article class="service-card">
+          <article class="service-card" id="cnc-neon">
             <img src="assets/service-craft.webp" alt="Inspiration de motifs découpés dans du bois et de néon décoratif" width="720" height="900" loading="lazy" decoding="async">
             <div class="service-copy">
               <h3>Découpe CNC, gravure et néon LED</h3>
