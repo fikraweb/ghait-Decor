@@ -95,7 +95,8 @@ function renderCart() {
   cartItems.innerHTML = selected.map(product => {
     const quantity = cart.get(product.id);
     return `<li class="cart-item">
-      <div><strong>${product.name}</strong><p>${priceLabel(product)}</p></div>
+      <img class="cart-thumbnail" src="${photoPath(product)}" alt="" width="72" height="72" decoding="async">
+      <div class="cart-item-info"><strong>${product.name}</strong><p>${priceLabel(product)}</p></div>
       <div class="cart-quantity">
         <button type="button" data-product="${product.id}" data-step="-1" aria-label="Retirer une unité : ${product.name}">−</button>
         <span aria-label="Quantité">${quantity}</span>
