@@ -14,6 +14,7 @@ const status = document.querySelector('#catalogue-status');
 const dialog = document.querySelector('#product-dialog');
 const dialogPhoto = document.querySelector('#dialog-photo');
 const dialogTitle = document.querySelector('#dialog-title');
+const dialogCategory = document.querySelector('#dialog-category');
 const dialogDetails = document.querySelector('#dialog-details');
 const dialogDescription = document.querySelector('#dialog-description');
 const dialogPrice = document.querySelector('#dialog-price');
@@ -176,6 +177,8 @@ function showProduct(product) {
   dialogPhoto.alt = product.alt;
   activeProduct = product;
   dialogTitle.textContent = product.name;
+  dialogCategory.textContent = product.label;
+  dialog.scrollTop = 0;
   dialogDescription.textContent = product.description;
   dialogPrice.textContent = priceLabel(product);
   updateAddButton(dialogAdd, product);
