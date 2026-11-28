@@ -1,2 +1,21 @@
-# my-codex-template
-professional codex projects with taste skill
+# Ghaith Decor
+
+Site vitrine, catalogue et panier WhatsApp. L’administration se trouve à `/admin/` sur le même domaine que la boutique.
+
+## Activer l’administration sur Cloudflare Pages
+
+1. Dans Cloudflare, créez une base **D1** nommée `ghaith-decor`.
+2. Exécutez `db/schema.sql` sur cette base. Le fichier crée les tables et ajoute les sept produits d’origine. Il peut être rejoué sans écraser les modifications. Avec Wrangler connecté, la commande est `npx wrangler d1 execute ghaith-decor --remote --file db/schema.sql`.
+3. Dans le projet **Pages** relié à ce dépôt, sous **Settings → Bindings**, ajoutez une liaison **D1 database** appelée `DB` qui pointe vers cette base. Utilisez une base distincte pour les aperçus si vous configurez le même accès en Preview.
+4. Sous **Settings → Variables and Secrets**, ajoutez un secret **Production** nommé `ADMIN_PASSWORD` et donnez-lui une phrase de passe privée, longue et unique. Gardez cette valeur hors de Git. Un changement de mot de passe invalide les sessions précédentes.
+5. Relancez un déploiement Git de `main`. La racine du projet reste celle du dépôt, le répertoire publié reste `dist` et aucune commande de build n’est nécessaire. Cloudflare compile les fonctions depuis `functions/` à la racine.
+6. Ouvrez `/admin/` sur votre site et entrez ce mot de passe.
+
+## Gestion du site
+
+- **Statistiques** présente les pages vues sur les 30 derniers jours, les demandes par statut, les produits visibles et les produits les plus demandés. Une ouverture de la boutique compte comme une page vue, pas comme un visiteur unique. La collecte commence à l’activation de D1.
+- **Demandes** conserve le panier et les coordonnées lorsque le site enregistre la confirmation. Le client ouvre ensuite WhatsApp pour envoyer son message. Le site ne reçoit pas de confirmation de livraison de WhatsApp et n’importe pas les anciennes conversations.
+- **Produits** permet de créer, modifier ou masquer des fiches. La photo utilise un chemin existant dans `dist/assets` ou une URL HTTPS publique. Les fiches masquées restent disponibles pour l’administration.
+- **Paramètres** change le nom, la localisation, le numéro international, Instagram et les trois lignes de services. Le mot de passe se gère dans Cloudflare.
+
+Le catalogue d’origine et le lien WhatsApp restent disponibles si l’API n’est pas configurée ou si la configuration publique ne peut pas être chargée. Les confirmations effectuées dans ce mode ne sont pas enregistrées dans le tableau de bord.

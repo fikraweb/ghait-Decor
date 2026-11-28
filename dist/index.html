@@ -79,6 +79,7 @@
           </div>
           <p id="catalogue-status" class="visually-hidden" role="status"></p>
           <div class="products" id="products"></div>
+          <p id="catalogue-empty" hidden>Aucun produit disponible pour le moment.</p>
           <noscript><p>Contactez-nous sur WhatsApp pour découvrir le catalogue.</p></noscript>
         </div>
       </div>
@@ -94,8 +95,8 @@
             <a class="button contact-outline" id="devis" href="https://wa.me/212666751297?text=Bonjour%20Ghaith%20Decor%20%21%20Je%20souhaite%20un%20devis%20pour%20un%20projet%20sur%20mesure." target="_blank" rel="noopener">Demander un devis</a>
           </div>
           <dl class="contact-details">
-            <div><dt>Localisation</dt><dd>Ouled Teima, Maroc</dd></div>
-            <div><dt>Téléphone</dt><dd><a href="tel:+212666751297">+212 666-751297</a></dd></div>
+            <div><dt>Localisation</dt><dd id="contact-location">Ouled Teima, Maroc</dd></div>
+            <div><dt>Téléphone</dt><dd><a id="contact-phone" href="tel:+212666751297">+212 666-751297</a></dd></div>
 
             <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/ghaith_decor_56/?utm_source=qr&amp;bqrl=MW42OXB6a3VmaGlzMQ==" target="_blank" rel="noopener">@ghaith_decor_56</a></dd></div>
           </dl>
@@ -172,6 +173,8 @@
         </label>
       </div>
       <p id="cart-checkout-hint">Renseignez les trois champs pour confirmer votre demande.</p>
+      <p id="cart-checkout-privacy" hidden>Vos coordonnées servent à enregistrer votre demande et à préparer le message WhatsApp.</p>
+      <p id="cart-checkout-error" role="alert" hidden></p>
       <button id="cart-order" class="button primary" type="submit" hidden>Confirmer et demander par WhatsApp</button>
     </form>
   </dialog>

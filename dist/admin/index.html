@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administration · Ghaith Decor</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body class="admin">
+  <main id="login-view" class="admin-login">
+    <a href="/" class="admin-brand"><img src="/assets/logo.svg" width="26" height="38" alt="">Ghaith Decor</a>
+    <h1>Administration</h1>
+    <form id="login-form" method="post" action="/api/admin/login">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" name="password" autocomplete="current-password" maxlength="1024" required>
+      <button class="button primary" type="submit">Se connecter</button>
+      <p id="login-message" role="status"></p>
+    </form>
+  </main>
+  <div id="dashboard" class="admin-layout" hidden>
+    <aside class="admin-sidebar">
+      <a href="/" class="admin-brand"><img src="/assets/logo.svg" width="26" height="38" alt="">Ghaith Decor</a>
+      <nav id="admin-nav" aria-label="Administration">
+        <button type="button" data-view="stats">Statistiques</button>
+        <button type="button" data-view="requests">Demandes</button>
+        <button type="button" data-view="products">Produits</button>
+        <button type="button" data-view="settings">Paramètres</button>
+      </nav>
+      <div class="admin-sidebar-bottom"><a href="/">Voir le site</a><button type="button" id="logout">Déconnexion</button></div>
+    </aside>
+    <main class="admin-main">
+      <h1 id="view-title"></h1>
+      <p id="admin-message" role="status"></p>
+      <div id="view-content"></div>
+    </main>
+  </div>
+</body>
+</html>

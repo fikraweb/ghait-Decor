@@ -1,0 +1,248 @@
+const categories = { niches: 'Niches', 'salle-de-bain': 'Salle de bain', accessoires: 'Accessoires' };
+const statuses = ['nouvelle', 'contactee', 'confirmee', 'cloturee'];
+const defaults = {
+  brand: 'Ghaith Decor',
+  city: 'Ouled Teima, Maroc',
+  phone: '+212 666-751297',
+  instagram: 'ghaith_decor_56',
+  serviceEn: 'Cutting & Engraving | Led Neon',
+  serviceAr1: 'ديكورات منزلية ومكتبية مبتكرة',
+  serviceAr2: 'تجهيز منصات الحفلات والمناسبات'
+};
+const cookieName = '__Host-ghaith-admin';
+const encoder = new TextEncoder();
+
+function json(data, status = 200, headers = {}) {
+  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
+}
+
+function hex(bytes) {
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function hmac(password, value) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(value)));
+}
+
+function sameDigest(a, b) {
+  if (a.length !== b.length) return false;
+  let different = 0;
+  for (let i = 0; i < a.length; i++) different |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return different === 0;
+}
+
+async function authenticated(request, password) {
+  if (!password) return false;
+  const token = request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-ghaith-admin=([^;]+)/)?.[1] || '';
+  const match = /^(\d{10})\.([\da-f-]{36})\.([\da-f]{64})$/.exec(token);
+  if (!match || Number(match[1]) <= Math.floor(Date.now() / 1000)) return false;
+  return sameDigest(match[3], await hmac(password, 'session:' + match[1] + '.' + match[2]));
+}
+
+function sessionCookie(value, lifetime) {
+  return `${cookieName}=${value}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${lifetime}`;
+}
+
+async function rateLimit(db, request, password, kind, max, seconds) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const key = await hmac(password || 'ghaith-public', kind + ':' + ip);
+  const now = Math.floor(Date.now() / 1000);
+  const result = await db.prepare(`INSERT INTO limits (key,expires,attempts) VALUES (?, ?, 1)
+    ON CONFLICT(key) DO UPDATE SET attempts = CASE WHEN expires <= ? THEN 1 ELSE attempts + 1 END,
+    expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END RETURNING attempts`)
+    .bind(key, now + seconds, now, now).first();
+  return result.attempts <= max;
+}
+
+function clean(value, max) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+function validPhone(value) {
+  return /^\+?[0-9]{8,15}$/.test(value.replace(/[\s.()-]/g, ''));
+}
+
+async function settings(db) {
+  const row = await db.prepare('SELECT data FROM settings WHERE id=1').first();
+  return { ...defaults, ...(row ? JSON.parse(row.data) : {}) };
+}
+
+async function products(db, activeOnly = false) {
+  const { results } = await db.prepare('SELECT id,data,active FROM products' + (activeOnly ? ' WHERE active=1' : '') + ' ORDER BY id').all();
+  return results.map(row => ({ ...JSON.parse(row.data), id: row.id, active: Boolean(row.active) }));
+}
+
+function parseProduct(body) {
+  const name = clean(body.name, 100);
+  const type = clean(body.type, 35);
+  const image = clean(body.image, 400);
+  const price = body.price;
+  const localImage = /^assets\/[a-z0-9_-]+\.(webp|png|jpe?g)$/i.test(image);
+  let remoteImage = false;
+  try {
+    const url = new URL(image);
+    remoteImage = url.protocol === 'https:' && !url.username && !url.password;
+  } catch {}
+  if (!name || !Object.hasOwn(categories, type) || !(localImage || remoteImage) ||
+      (price !== null && (!Number.isInteger(price) || price < 0 || price > 100000))) return null;
+  return {
+    name, type, label: categories[type], image, price,
+    description: clean(body.description, 600),
+    details: clean(body.details, 160),
+    alt: clean(body.alt, 160) || name
+  };
+}
+
+async function readBody(request) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > 16_384) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const data = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    data.set(chunk, offset);
+    offset += chunk.length;
+  }
+  try {
+    const value = JSON.parse(new TextDecoder().decode(data));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function handle({ request, env, waitUntil }) {
+  const { DB: db, ADMIN_PASSWORD: password } = env;
+  const { pathname, origin, searchParams } = new URL(request.url);
+  const method = request.method;
+  if (!db) return json({ error: 'Base de données non configurée.' }, 503);
+  if (method !== 'GET' && request.headers.get('Origin') !== origin) return json({ error: 'Origine invalide.' }, 403);
+
+  if (pathname === '/api/site' && method === 'GET') {
+    const [catalogue, config] = await Promise.all([products(db, true), settings(db)]);
+    return json({ products: catalogue, settings: config });
+  }
+  if (pathname === '/api/visit' && method === 'POST') {
+    const day = new Date().toISOString().slice(0, 10);
+    await db.prepare('INSERT INTO visits (day,views) VALUES (?,1) ON CONFLICT(day) DO UPDATE SET views=views+1').bind(day).run();
+    return json({ ok: true });
+  }
+  if (pathname === '/api/requests' && method === 'POST') {
+    const body = await readBody(request);
+    const id = clean(body?.id, 36);
+    const name = clean(body?.name, 100);
+    const phone = clean(body?.phone, 24);
+    const city = clean(body?.city, 80);
+    if (!/^[\da-f-]{36}$/i.test(id) || !name || !city || !validPhone(phone) ||
+        !Array.isArray(body?.items) || !body.items.length || body.items.length > 100) {
+      return json({ error: 'Vérifiez les coordonnées et le panier.' }, 400);
+    }
+    if (!await rateLimit(db, request, password, 'order', 20, 600)) return json({ error: 'Trop de demandes. Réessayez dans quelques minutes.' }, 429);
+    const existing = await db.prepare('SELECT 1 FROM requests WHERE id=?').bind(id).first();
+    if (existing) return json({ id });
+    const available = new Map((await products(db, true)).map(product => [product.id, product]));
+    const ids = new Set();
+    const items = [];
+    for (const line of body.items) {
+      const product = available.get(line?.id);
+      const quantity = line?.quantity;
+      if (!product || ids.has(product.id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+        return json({ error: 'Un article a changé. Rechargez le catalogue.' }, 409);
+      }
+      ids.add(product.id);
+      items.push({ id: product.id, name: product.name, price: product.price, quantity });
+    }
+    await db.prepare('INSERT OR IGNORE INTO requests (id,data) VALUES (?,?)')
+      .bind(id, JSON.stringify({ name, phone, city, items })).run();
+    return json({ id }, 201);
+  }
+
+  if (!pathname.startsWith('/api/admin/')) return json({ error: 'Page introuvable.' }, 404);
+  if (!password) return json({ error: 'Mot de passe administrateur non configuré.' }, 503);
+  if (pathname === '/api/admin/login' && method === 'POST') {
+    if (!await rateLimit(db, request, password, 'login', 8, 900)) {
+      return json({ error: 'Trop de tentatives. Réessayez dans 15 minutes.' }, 429, { 'Retry-After': '900' });
+    }
+    waitUntil(db.prepare('DELETE FROM limits WHERE expires < ?').bind(Math.floor(Date.now() / 1000) - 86400).run());
+    const body = await readBody(request);
+    const supplied = typeof body?.password === 'string' ? body.password.slice(0, 1024) : '';
+    const [actual, expected] = await Promise.all([hmac(password, 'login:' + supplied), hmac(password, 'login:' + password)]);
+    if (!sameDigest(actual, expected)) return json({ error: 'Mot de passe incorrect.' }, 401);
+    const lifespan = 8 * 3600;
+    const payload = `${Math.floor(Date.now() / 1000) + lifespan}.${crypto.randomUUID()}`;
+    const signature = await hmac(password, 'session:' + payload);
+    return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(payload + '.' + signature, lifespan) });
+  }
+  if (!await authenticated(request, password)) return json({ error: 'Connexion requise.' }, 401);
+  if (pathname === '/api/admin/logout' && method === 'POST') {
+    return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
+  }
+  if (pathname === '/api/admin/stats' && method === 'GET') {
+    const [visits, counts, catalogue, popular] = await db.batch([
+      db.prepare("SELECT day,views FROM visits WHERE day >= date('now','-29 days') ORDER BY day"),
+      db.prepare('SELECT status, COUNT(*) AS count FROM requests GROUP BY status'),
+      db.prepare('SELECT COUNT(*) AS total, COALESCE(SUM(active),0) AS active FROM products'),
+      db.prepare(`SELECT json_extract(item.value, '$.name') AS name,
+        SUM(json_extract(item.value, '$.quantity')) AS quantity
+        FROM requests, json_each(requests.data, '$.items') AS item
+        GROUP BY name ORDER BY quantity DESC, name LIMIT 8`)
+    ]);
+    return json({ visits: visits.results, requests: counts.results, products: catalogue.results[0], popular: popular.results });
+  }
+  if (pathname === '/api/admin/requests' && method === 'GET') {
+    const page = Math.max(0, Math.min(10000, Math.trunc(Number(searchParams.get('page')) || 0)));
+    const { results } = await db.prepare('SELECT id,created_at,status,data FROM requests ORDER BY created_at DESC,id LIMIT 31 OFFSET ?').bind(page * 30).all();
+    return json({ requests: results.slice(0, 30).map(row => ({ ...JSON.parse(row.data), id: row.id, status: row.status, createdAt: row.created_at })), next: results.length > 30 });
+  }
+  const order = /^\/api\/admin\/requests\/([\da-f-]{36})$/i.exec(pathname);
+  if (order && method === 'PATCH') {
+    const body = await readBody(request);
+    if (!statuses.includes(body?.status)) return json({ error: 'Statut invalide.' }, 400);
+    const result = await db.prepare('UPDATE requests SET status=? WHERE id=?').bind(body.status, order[1]).run();
+    return result.meta.changes ? json({ ok: true }) : json({ error: 'Demande introuvable.' }, 404);
+  }
+  if (pathname === '/api/admin/products' && method === 'GET') return json({ products: await products(db) });
+  const item = /^\/api\/admin\/products\/(\d+)$/.exec(pathname);
+  if ((item && method === 'PUT') || (pathname === '/api/admin/products' && method === 'POST')) {
+    const body = await readBody(request);
+    const product = body && parseProduct(body);
+    if (!product || typeof body.active !== 'boolean') return json({ error: 'Vérifiez le nom, le prix, la catégorie et le chemin de la photo.' }, 400);
+    const data = JSON.stringify(product);
+    if (item) {
+      const result = await db.prepare('UPDATE products SET data=?,active=? WHERE id=?').bind(data, Number(body.active), Number(item[1])).run();
+      return result.meta.changes ? json({ ok: true }) : json({ error: 'Produit introuvable.' }, 404);
+    }
+    const result = await db.prepare('INSERT INTO products (data,active) VALUES (?,?)').bind(data, Number(body.active)).run();
+    return json({ id: result.meta.last_row_id }, 201);
+  }
+  if (pathname === '/api/admin/settings' && method === 'GET') return json(await settings(db));
+  if (pathname === '/api/admin/settings' && method === 'PUT') {
+    const body = await readBody(request);
+    const config = Object.fromEntries(Object.keys(defaults).map(key => [key, clean(body?.[key], 130)]));
+    if (Object.values(config).some(value => !value) || !config.phone.startsWith('+') || !validPhone(config.phone) ||
+        !/^[a-z0-9_.]{1,30}$/i.test(config.instagram)) return json({ error: 'Vérifiez tous les champs, le téléphone et le compte Instagram.' }, 400);
+    await db.prepare('INSERT INTO settings (id,data) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(JSON.stringify(config)).run();
+    return json(config);
+  }
+  return json({ error: 'Page introuvable.' }, 404);
+}
+
+export async function onRequest(context) {
+  try {
+    return await handle(context);
+  } catch {
+    return json({ error: 'Service indisponible. Vérifiez la configuration de la base de données.' }, 503);
+  }
+}

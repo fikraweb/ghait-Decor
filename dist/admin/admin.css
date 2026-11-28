@@ -1,0 +1,53 @@
+.admin { min-height: 100svh; background: #f8f2e7; color: #33271b }
+.admin h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1 }
+.admin h2 { font-size: 2rem; line-height: 1.09 }
+.admin h3 { font-size: 1.6rem }
+.admin-brand { display: inline-flex; gap: .6rem; align-items: center; font-weight: 800; text-decoration: none; white-space: nowrap }
+.admin-login { width: min(100% - 2rem, 28rem); margin: min(12vh, 7rem) auto 2rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--white); box-shadow: 0 12px 34px #523b1f14 }
+.admin-login h1 { margin-block: 1rem }
+.admin-login label, .admin-form label { display: grid; gap: .25rem; font-weight: 600 }
+.admin input:not([type="checkbox"]), .admin select, .admin textarea { width: 100%; min-height: 44px; padding: .5rem .65rem; border: 1px solid #bfaa89; border-radius: .5rem; font: inherit; background: #fffdf8; color: #33271b }
+.admin textarea { resize: vertical }
+.admin-login .button { margin-top: .85rem; width: 100% }
+#admin-message, #login-message { margin-block: .55rem; color: #755020 }
+.admin-layout { min-height: 100svh; display: grid; grid-template-columns: 14rem minmax(0, 1fr) }
+.admin-sidebar { position: sticky; top: 0; align-self: start; min-height: 100svh; display: flex; flex-direction: column; gap: 1.4rem; padding: 1.1rem; background: #2b2218; color: #f7e9ca }
+.admin-sidebar nav, .admin-sidebar-bottom { display: grid; gap: .4rem }
+.admin-sidebar button, .admin-sidebar-bottom a { padding: .6rem .65rem; border: 0; border-radius: .5rem; background: transparent; color: inherit; text-align: start; text-decoration: none }
+.admin-sidebar button:hover, .admin-sidebar-bottom a:hover { background: #4b3822 }
+.admin-sidebar [aria-current="page"] { background: #e4c58a; color: #352518; font-weight: 700 }
+.admin-sidebar-bottom { margin-top: auto }
+.admin-main { width: min(100%, 76rem); min-width: 0; padding: clamp(1rem, 4vw, 3rem) }
+.admin-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem }
+.admin-metrics div, .admin-panel { padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--white) }
+.admin-metrics dt { color: #624922 }
+.admin-metrics dd { margin: .25rem 0 0; font-size: clamp(1.65rem, 4vw, 2.5rem); font-weight: 800 }
+.admin-panel + .admin-panel { margin-top: .75rem }
+.admin-panel > h2 { margin-bottom: .55rem }
+.admin-days { display: grid; gap: .3rem; max-height: 26rem; overflow: auto; margin-bottom: 0; padding: 0; list-style: none }
+.admin-days li { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 3rem; gap: .4rem; align-items: center }
+.admin-days span { height: .65rem; border-radius: 999px; background: linear-gradient(90deg, #c69d58 var(--bar), #eee3d1 var(--bar)) }
+.admin-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem }
+.admin-form .full { grid-column: 1 / -1 }
+.admin-form .button { justify-self: start }
+.admin-form .checkbox { display: flex; align-items: center; gap: .5rem }
+.admin-list { display: grid; gap: .7rem; padding: 0; list-style: none }
+.admin-list summary { cursor: pointer; font-weight: 700; overflow-wrap: anywhere }
+.admin-list details > form, .admin-list details > div { margin-top: .8rem }
+.admin-order p { overflow-wrap: anywhere }
+.admin-order label { display: grid; max-width: 15rem }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem }
+.admin-actions button:disabled { opacity: .6; cursor: default }
+.admin-note { color: #654c2e; font-size: .9rem }
+@media (max-width: 730px) {
+  .admin-layout { grid-template-columns: minmax(0, 1fr) }
+  .admin-sidebar { z-index: 2; position: relative; min-height: 0; gap: .65rem; padding: .75rem }
+  .admin-sidebar nav, .admin-sidebar-bottom { display: flex; flex-wrap: wrap }
+  .admin-sidebar-bottom { margin: 0 }
+}
+@media (max-width: 460px) {
+  .admin-metrics, .admin-form { grid-template-columns: minmax(0, 1fr) }
+  .admin-metrics { gap: .4rem }
+  .admin-metrics div { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .75rem }
+  .admin-metrics dd { margin: 0 }
+}

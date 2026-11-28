@@ -283,8 +283,9 @@ dialog::backdrop { background: #21170fb8 }
 .cart-checkout-fields label { min-width: 0; font-size: .9rem; font-weight: 600 }
 .cart-checkout-fields label:first-child { grid-column: 1 / -1 }
 .cart-checkout-fields input { display: block; width: 100%; min-height: 44px; margin-top: .2rem; padding: .4rem .65rem; border: 1px solid #bfae94; border-radius: .45rem; background: #fff; color: var(--ink); font: inherit; font-size: 1rem }
-.cart-checkout-fields small, #cart-checkout-hint { color: var(--muted); font-size: .85rem }
-#cart-checkout-hint, #cart-order { margin-top: .75rem }
+.cart-checkout-fields small, #cart-checkout-hint, #cart-checkout-privacy { color: var(--muted); font-size: .85rem }
+#cart-checkout-hint, #cart-order, #cart-checkout-error, #cart-checkout-privacy { margin-top: .75rem }
+#cart-checkout-error { color: #8f361e; font-size: .9rem }
 #cart-order { width: 100% }
 @media (max-width: 420px) {
   .cart-item { grid-template-columns: auto minmax(0, 1fr); column-gap: .65rem; row-gap: .25rem }
