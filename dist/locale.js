@@ -24,7 +24,7 @@ const arabicCopy = {
   "all": "الكل",
   "walls": "جداريات",
   "homeOrganizers": "منظمات منزلية",
-  "officeOrganizers": "منظمات مكتبية",
+  "decorCategory": "ديكور",
   "packs": "باقات",
   "projectQuestion": "هل لديك مشروع خاص؟",
   "quote": "اطلب عرض سعر",
@@ -151,4 +151,4 @@ const arabicProducts = {
   7: ['حوامل مربّعة', 'حوامل بيضاء مربّعة بزوايا مستديرة، معروضة بعدّة مقاسات.']
 };
 
-const arabicCategories = { wall: 'جداريات', home: 'منظمات منزلية', office: 'منظمات مكتبية', packs: 'باقات' };
+const arabicCategories = { wall: 'جداريات', home: 'منظمات منزلية', decor: 'ديكور', packs: 'باقات' };

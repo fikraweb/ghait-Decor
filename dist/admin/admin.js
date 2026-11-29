@@ -1,7 +1,7 @@
 const titles = { stats: 'Statistiques', requests: 'Demandes', products: 'Produits', settings: 'Paramètres' };
 const productColors = { beige: 'Beige', brown: 'Marron', white: 'Blanc' };
 const statuses = { nouvelle: 'Nouvelle', contactee: 'Contactée', confirmee: 'Confirmée', cloturee: 'Clôturée' };
-const categories = { wall: 'Décorations murales — جداريات', home: 'Organisateurs maison — منظمات منزلية', office: 'Organisateurs bureau — منظمات مكتبية', packs: 'Packs — باقات' };
+const categories = { wall: 'Décorations murales — جداريات', home: 'Organisateurs maison — منظمات منزلية', decor: 'Décoration — ديكور', packs: 'Packs — باقات' };
 const photoJobs = new WeakMap();
 const imagePath = image => image.startsWith('assets/') ? '/' + image : image;
 const labels = { brand: 'Nom du site', city: 'Localisation', phone: 'Téléphone et WhatsApp (format international)', instagram: 'Identifiant Instagram', serviceEn: 'Service en anglais', serviceAr1: 'Service arabe, ligne 1', serviceAr2: 'Service arabe, ligne 2' };

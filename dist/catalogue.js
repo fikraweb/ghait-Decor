@@ -11,8 +11,8 @@ let products = [
 const originalProducts = new Map(products.map(product => [product.id, product]));
 
 function localizeProduct(product) {
-  const legacyTypes = { niches: 'home', 'salle-de-bain': 'wall', accessoires: 'home' };
-  const types = { wall: 'Décorations murales', home: 'Organisateurs maison', office: 'Organisateurs bureau', packs: 'Packs' };
+  const legacyTypes = { niches: 'home', 'salle-de-bain': 'wall', accessoires: 'home', office: 'decor' };
+  const types = { wall: 'Décorations murales', home: 'Organisateurs maison', decor: 'Décoration', packs: 'Packs' };
   const type = legacyTypes[product.type] || product.type;
   const copy = { ...product, type, label: (arabic ? arabicCategories : types)[type] || product.label };
   if (!arabic) return copy;

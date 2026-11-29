@@ -1,7 +1,7 @@
 import { schema } from '../api-schema.js';
 
-const categories = { wall: 'Décorations murales', home: 'Organisateurs maison', office: 'Organisateurs bureau', packs: 'Packs' };
-const legacyCategories = { niches: 'home', 'salle-de-bain': 'wall', accessoires: 'home' };
+const categories = { wall: 'Décorations murales', home: 'Organisateurs maison', decor: 'Décoration', packs: 'Packs' };
+const legacyCategories = { niches: 'home', 'salle-de-bain': 'wall', accessoires: 'home', office: 'decor' };
 const imagePrefix = '/api/product-images/';
 const productColors = ['beige', 'brown', 'white'];
 const statuses = ['nouvelle', 'contactee', 'confirmee', 'cloturee'];
