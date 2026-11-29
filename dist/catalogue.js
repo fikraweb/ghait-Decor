@@ -11,10 +11,13 @@ let products = [
 const originalProducts = new Map(products.map(product => [product.id, product]));
 
 function localizeProduct(product) {
-  if (!arabic) return product;
+  const legacyTypes = { niches: 'home', 'salle-de-bain': 'wall', accessoires: 'home' };
+  const types = { wall: 'Décorations murales', home: 'Organisateurs maison', office: 'Organisateurs bureau', packs: 'Packs' };
+  const type = legacyTypes[product.type] || product.type;
+  const copy = { ...product, type, label: (arabic ? arabicCategories : types)[type] || product.label };
+  if (!arabic) return copy;
   const original = originalProducts.get(product.id);
   const translations = arabicProducts[product.id];
-  const copy = { ...product, label: arabicCategories[product.type] || product.label };
   for (const [index, key] of ['name', 'description', 'details'].entries()) {
     copy[key] = product[key + 'Ar'] ||
       (product[key] === original?.[key] && translations?.[index]) || product[key];
@@ -105,6 +108,8 @@ async function initializeCatalogue() {
   const status = document.querySelector('#catalogue-status');
   const dialog = document.querySelector('#product-dialog');
   const dialogPhoto = document.querySelector('#dialog-photo');
+  const dialogGallery = document.querySelector('#dialog-gallery');
+  dialogGallery.setAttribute('aria-label', translate('Photos du produit', 'صور المنتج'));
   const dialogTitle = document.querySelector('#dialog-title');
   const dialogCategory = document.querySelector('#dialog-category');
   const dialogDetails = document.querySelector('#dialog-details');
@@ -166,10 +171,20 @@ async function initializeCatalogue() {
     }
   }
 
+  const numberFormat = new Intl.NumberFormat(arabic ? 'ar-MA' : 'fr-MA', { maximumFractionDigits: 2 });
+
+  function amountLabel(amount) {
+    return numberFormat.format(amount) + translate(' DH', ' درهم');
+  }
+
   function priceLabel(product) {
-    return product.price == null
-      ? translate('Prix sur demande', 'السعر عند الطلب')
-      : translate(`${product.price} DH · indicatif`, `${product.price} درهم · تقديري`);
+    return product.price == null ? translate('Prix sur demande', 'السعر عند الطلب') : amountLabel(product.price);
+  }
+
+  function priceMarkup(product) {
+    if (product.marketPrice == null || product.price == null) return priceLabel(product);
+    return `<del class="market-price"><span class="visually-hidden">${translate('Prix du marché :', 'سعر السوق:')}</span> ${amountLabel(product.marketPrice)}</del>
+      <strong class="current-price"><span class="visually-hidden">${translate('Prix actuel :', 'السعر الحالي:')}</span> ${priceLabel(product)}</strong>`;
   }
 
   function whatsAppLink(message) {
@@ -227,11 +242,11 @@ async function initializeCatalogue() {
         </div>
       </li>`;
     }).join('');
-    const total = selected.reduce((sum, { product, quantity }) => sum + (product.price || 0) * quantity, 0);
+    const total = selected.reduce((sum, { product, quantity }) => sum + Math.round((product.price || 0) * 100) * quantity, 0) / 100;
     const onRequest = selected.some(({ product }) => product.price == null);
     cartSummary.textContent = onRequest
-      ? (total ? translate(`Sous-total indicatif : ${total} DH. Certains prix sont sur demande.`, `المجموع الجزئي: ${total} درهم. بعض الأسعار عند الطلب.`) : translate('Prix à confirmer sur WhatsApp.', 'تُؤكَّد الأسعار عبر واتساب.'))
-      : translate(`Total indicatif : ${total} DH.`, `المجموع التقريبي: ${total} درهم.`);
+      ? (total ? translate(`Sous-total : ${amountLabel(total)}. Certains prix sont sur demande.`, `المجموع الجزئي: ${amountLabel(total)}. بعض الأسعار عند الطلب.`) : translate('Prix à confirmer sur WhatsApp.', 'تُؤكَّد الأسعار عبر واتساب.'))
+      : translate(`Total : ${amountLabel(total)}.`, `المجموع: ${amountLabel(total)}.`);
     if (!count) {
       checkout.reset();
       pendingCheckout = null;
@@ -338,15 +353,39 @@ async function initializeCatalogue() {
     return product.image || `assets/photo-${product.id}.webp`;
   }
 
+  function productGallery(product) {
+    return Array.isArray(product.images) && product.images.length ? product.images : [photoPath(product)];
+  }
+
+  function setGalleryPhoto(index) {
+    const images = productGallery(activeProduct);
+    if (!images[index]) return;
+    dialogPhoto.src = images[index];
+    dialogPhoto.alt = activeProduct.alt || activeProduct.name;
+    for (const button of dialogGallery.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.imageIndex) === index));
+    }
+  }
+
+  dialogGallery.addEventListener('click', event => {
+    const button = event.target.closest('[data-image-index]');
+    if (button) setGalleryPhoto(Number(button.dataset.imageIndex));
+  });
+
   function showProduct(product) {
-    dialogPhoto.src = photoPath(product);
-    dialogPhoto.alt = product.alt;
     activeProduct = product;
+    const images = productGallery(product);
+    dialogGallery.innerHTML = images.length < 2 ? '' : images.map((image, index) => `
+      <button type="button" data-image-index="${index}" aria-label="${translate('Photo', 'صورة')} ${index + 1}" aria-pressed="false">
+        <img src="${escapeHTML(image)}" alt="" width="48" height="48">
+      </button>`).join('');
+    dialogGallery.hidden = images.length < 2;
+    setGalleryPhoto(0);
     dialogTitle.textContent = product.name;
     dialogCategory.textContent = product.label;
     dialog.scrollTop = 0;
     dialogDescription.textContent = product.description;
-    dialogPrice.textContent = priceLabel(product);
+    dialogPrice.innerHTML = priceMarkup(product);
     dialogColors.innerHTML = colorChoices('dialog-color', selectedColor(product));
     updateAddButton(dialogAdd, product);
     dialogDetails.textContent = product.details || '';
@@ -368,7 +407,7 @@ async function initializeCatalogue() {
         <h3>${escapeHTML(product.name)}</h3>
         ${product.details ? `<p class="specs">${escapeHTML(product.details)}</p>` : ''}
         <div class="product-actions">
-          <p class="product-price">${priceLabel(product)}</p>
+          <p class="product-price">${priceMarkup(product)}</p>
           ${colorChoices('product-color-' + product.id, selectedColor(product))}
           <button class="button primary product-add" type="button" data-add-product="${product.id}" aria-label="${translate('Ajouter au panier', 'أضف إلى السلة')} : ${escapeHTML(product.name)}">${translate('Ajouter au panier', 'أضف إلى السلة')}</button>
         </div>

@@ -160,6 +160,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
 .product-info .product-actions { margin-top: auto; padding-top: .65rem }
 .product-price, .dialog-copy .product-price { color: var(--olive); font-weight: 700 }
 .product-actions .button { padding-inline: .85rem; text-align: center }
+.product-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem }
+.market-price { color: var(--muted); font-weight: 500; font-size: .8em }
+.current-price { color: #704416; font-weight: 800 }
 .product-colors { min-width: 0; width: 100%; margin: 0; padding: 0; border: 0 }
 .product-colors legend { margin-bottom: .25rem; color: var(--muted); font-size: .78rem; font-weight: 700 }
 .color-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .18rem; max-width: 14rem }
@@ -347,7 +350,12 @@ dialog::backdrop { background: #21170fb8 }
   to { opacity: 1; transform: none }
 }
 .dialog-content { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center }
-.dialog-content img { align-self: stretch; width: 100%; height: 100%; min-height: min(66dvh, 490px); max-height: min(80dvh, 580px); object-fit: contain; background: #f0e4ce }
+.dialog-media { align-self: stretch; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; background: #f0e4ce }
+#dialog-photo { width: 100%; height: min(66dvh, 490px); object-fit: contain; align-self: center }
+.gallery-thumbnails { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; padding: .35rem .55rem .6rem }
+.gallery-thumbnails button { padding: 2px; background: #fffbf1; border: 1px solid #c9b08c; border-radius: .45rem }
+.gallery-thumbnails button[aria-pressed="true"] { border-color: #8a5a23; box-shadow: 0 0 0 1px #8a5a23 }
+.gallery-thumbnails img { width: 46px; height: 46px; border-radius: .3rem; object-fit: cover }
 .dialog-copy { min-width: 0; padding: 2.8rem clamp(1.1rem, 3vw, 2rem) 2rem }
 .dialog-copy h2, #cart-title { font-size: clamp(1.65rem, 3.4vw, 2.6rem); line-height: 1.08; letter-spacing: -.04em }
 .dialog-copy #dialog-category { margin: 0 0 .7rem; color: #73501f; font-size: .77rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase }
@@ -496,7 +504,7 @@ dialog::backdrop { background: #21170fb8 }
   .contact-inner { grid-template-columns: minmax(0, 1fr) }
   .contact::before { display: none }
   .dialog-content { grid-template-columns: 1fr }
-  .dialog-content img { min-height: 0; height: min(40dvh, 330px) }
+  #dialog-photo { height: min(37dvh, 315px) }
   .dialog-copy { padding: 1.15rem 1.1rem 1.35rem }
 }
 @media (max-width: 460px) and (max-height: 650px) {

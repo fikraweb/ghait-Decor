@@ -69,9 +69,16 @@
   content: "";
 }
 .admin-list details[open] .admin-product-summary::after { transform: rotate(225deg) }
-.admin-product-summary img, .admin-photo-preview { object-fit: cover; border-radius: .55rem; background: #f1e5cf }
+.admin-product-summary img, .admin-gallery img { object-fit: cover; border-radius: .55rem; background: #f1e5cf }
 .admin-product-summary img { width: 64px; height: 64px }
 .admin-product-summary small { display: block; color: #755020; font-size: .85rem; font-weight: 500 }
 .admin-photo-field small { color: #654c2e; font-weight: 400 }
 .admin-photo-field input::file-selector-button { margin-right: .65rem; padding: .35rem .65rem; border: 0; border-radius: .4rem; background: #ead4ab; color: #3c2913; cursor: pointer }
-.admin-photo-preview { width: 120px; aspect-ratio: 1; margin-top: .3rem }
+.admin-gallery { display: flex; flex-wrap: wrap; gap: .55rem; min-width: 0; margin: 0; padding: .55rem; border: 1px solid var(--line); border-radius: .55rem }
+.admin-gallery legend { padding-inline: .3rem; font-weight: 700 }
+.admin-gallery label { font-size: .8rem }
+.admin-gallery img { width: 68px; height: 68px }
+.admin-gallery-preview { border: 0; padding: 0 }
+.admin-photo-status:empty, .admin-gallery-preview:empty { display: none }
+.admin-photo-status { font-size: .85rem; color: #755020 }
+.admin-product-summary del { color: var(--muted) }

@@ -1,6 +1,8 @@
 import { schema } from '../api-schema.js';
 
-const categories = { niches: 'Niches', 'salle-de-bain': 'Salle de bain', accessoires: 'Accessoires' };
+const categories = { wall: 'Décorations murales', home: 'Organisateurs maison', office: 'Organisateurs bureau', packs: 'Packs' };
+const legacyCategories = { niches: 'home', 'salle-de-bain': 'wall', accessoires: 'home' };
+const imagePrefix = '/api/product-images/';
 const productColors = ['beige', 'brown', 'white'];
 const statuses = ['nouvelle', 'contactee', 'confirmee', 'cloturee'];
 const defaults = {
@@ -73,17 +75,34 @@ async function settings(db) {
 
 async function products(db, activeOnly = false) {
   const { results } = await db.prepare('SELECT id,data,active FROM products' + (activeOnly ? ' WHERE active=1' : '') + ' ORDER BY id').all();
-  return results.map(row => ({ ...JSON.parse(row.data), id: row.id, active: Boolean(row.active) }));
+  return results.map(row => {
+    const product = JSON.parse(row.data);
+    const type = legacyCategories[product.type] || product.type;
+    const images = productImages(product);
+    return { ...product, type, label: categories[type], images, image: images[0], id: row.id, active: Boolean(row.active) };
+  });
 }
 
-function parseProduct(body, image) {
+function productImages(product) {
+  return Array.isArray(product?.images) && product.images.length ? product.images : product?.image ? [product.image] : [];
+}
+
+function validPrice(value) {
+  return value === null || (typeof value === 'number' && value >= 0 && value <= 100000 &&
+    Math.abs(value * 100 - Math.round(value * 100)) < 0.000001);
+}
+
+function parseProduct(body, images, existing) {
   const name = clean(body.name, 100);
-  const type = clean(body.type, 35);
+  const requestedType = clean(body.type, 35);
+  const type = legacyCategories[requestedType] || requestedType;
   const price = body.price;
-  if (!name || !Object.hasOwn(categories, type) || !image ||
-      (price !== null && (!Number.isInteger(price) || price < 0 || price > 100000))) return null;
+  const marketPrice = Object.hasOwn(body, 'marketPrice') ? body.marketPrice : existing?.marketPrice ?? null;
+  if (!name || !Object.hasOwn(categories, type) || !images.length ||
+      !validPrice(price) || !validPrice(marketPrice) ||
+      (marketPrice !== null && (price === null || marketPrice <= price))) return null;
   return {
-    name, type, label: categories[type], image, price,
+    name, type, label: categories[type], image: images[0], images, price, marketPrice,
     nameAr: clean(body.nameAr, 100),
     descriptionAr: clean(body.descriptionAr, 600),
     detailsAr: clean(body.detailsAr, 160),
@@ -265,35 +284,46 @@ async function handle({ request, env, waitUntil }) {
   if (pathname === '/api/admin/products' && method === 'GET') return json({ products: await products(db) });
   const item = /^\/api\/admin\/products\/(\d+)$/.exec(pathname);
   if ((item && method === 'PUT') || (pathname === '/api/admin/products' && method === 'POST')) {
-    const body = await readBody(request, 720_000);
+    const body = await readBody(request, 4_250_000);
     if (!body || typeof body.active !== 'boolean') return json({ error: 'Vérifiez les informations du produit.' }, 400);
     const id = item ? Number(item[1]) : null;
-    const existing = item ? await db.prepare('SELECT data FROM products WHERE id=?').bind(id).first() : null;
-    if (item && !existing) return json({ error: 'Produit introuvable.' }, 404);
-    const bytes = body.photo ? decodePhoto(body.photo) : null;
-    if (body.photo && !bytes) return json({ error: 'La photo WebP est invalide ou trop volumineuse.' }, 400);
-    const imageId = bytes ? crypto.randomUUID() : null;
-    const image = imageId ? '/api/product-images/' + imageId : existing && JSON.parse(existing.data).image;
-    const product = parseProduct(body, image);
-    if (!product) return json({ error: 'Vérifiez le nom, le prix, la catégorie et la photo.' }, 400);
-    const statements = bytes
+    const row = item ? await db.prepare('SELECT data,active FROM products WHERE id=?').bind(id).first() : null;
+    if (item && !row) return json({ error: 'Produit introuvable.' }, 404);
+    const existing = row ? JSON.parse(row.data) : null;
+    const oldImages = productImages(existing);
+    const uploads = body.photos ?? (body.photo ? [body.photo] : []);
+    const keep = body.keepImages ?? (body.photo ? [] : oldImages);
+    if (!Array.isArray(uploads) || !Array.isArray(keep) || new Set(keep).size !== keep.length ||
+        keep.some(image => !oldImages.includes(image)) || keep.length + uploads.length < 1 || keep.length + uploads.length > 6) {
+      return json({ error: 'Conservez ou choisissez entre une et six images. Rechargez la fiche si elle a changé.' }, 400);
+    }
+    const bytes = uploads.map(decodePhoto);
+    if (bytes.some(photo => !photo)) return json({ error: 'Une image WebP est invalide ou trop volumineuse.' }, 400);
+    const imageIds = bytes.map(() => crypto.randomUUID());
+    const images = [...keep, ...imageIds.map(imageId => imagePrefix + imageId)];
+    const product = parseProduct(body, images, existing);
+    if (!product) return json({ error: 'Vérifiez le nom, la catégorie et les prix. Le prix du marché doit dépasser le prix actuel.' }, 400);
+    const data = JSON.stringify(product);
+    const active = Number(body.active);
+    const statements = imageIds.length
       ? [
           db.prepare(schema.find(statement => statement.startsWith('CREATE TABLE IF NOT EXISTS product_images'))),
-          db.prepare('INSERT INTO product_images (id,bytes) VALUES (?,?)').bind(imageId, bytes)
+          ...imageIds.map((imageId, index) => db.prepare('INSERT INTO product_images (id,bytes) VALUES (?,?)').bind(imageId, bytes[index]))
         ]
       : [];
-    if (item && bytes) {
-      statements.push(db.prepare(`DELETE FROM product_images WHERE id=(
-        SELECT substr(json_extract(data,'$.image'),21) FROM products
-        WHERE id=? AND json_extract(data,'$.image') LIKE '/api/product-images/%'
-      )`).bind(id));
-    }
-    const data = JSON.stringify(product);
     statements.push(item
-      ? db.prepare('UPDATE products SET data=?,active=? WHERE id=?').bind(data, Number(body.active), id)
-      : db.prepare('INSERT INTO products (data,active) VALUES (?,?)').bind(data, Number(body.active)));
-    const results = await db.batch(statements);
-    return item ? json({ ok: true }) : json({ id: results.at(-1).meta.last_row_id }, 201);
+      ? db.prepare('UPDATE products SET data=?,active=? WHERE id=? AND data=? AND active=?').bind(data, active, id, row.data, row.active)
+      : db.prepare('INSERT INTO products (data,active) VALUES (?,?)').bind(data, active));
+    const result = (await db.batch(statements)).at(-1);
+    if (!item) return json({ id: result.meta.last_row_id }, 201);
+    const applied = Boolean(result.meta.changes);
+    const obsolete = applied
+      ? oldImages.filter(image => image.startsWith(imagePrefix) && !keep.includes(image)).map(image => image.slice(imagePrefix.length))
+      : imageIds;
+    if (obsolete.length) {
+      waitUntil(db.batch(obsolete.map(imageId => db.prepare('DELETE FROM product_images WHERE id=?').bind(imageId))));
+    }
+    return applied ? json({ ok: true }) : json({ error: 'Ce produit a changé. Rechargez la fiche avant de réessayer.' }, 409);
   }
   if (pathname === '/api/admin/settings' && method === 'GET') return json(await settings(db));
   if (pathname === '/api/admin/settings' && method === 'PUT') {

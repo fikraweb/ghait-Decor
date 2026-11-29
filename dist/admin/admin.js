@@ -1,7 +1,9 @@
 const titles = { stats: 'Statistiques', requests: 'Demandes', products: 'Produits', settings: 'Paramètres' };
 const productColors = { beige: 'Beige', brown: 'Marron', white: 'Blanc' };
 const statuses = { nouvelle: 'Nouvelle', contactee: 'Contactée', confirmee: 'Confirmée', cloturee: 'Clôturée' };
-const categories = { niches: 'Niches et étagères', 'salle-de-bain': 'Salle de bain', accessoires: 'Accessoires' };
+const categories = { wall: 'Décorations murales — جداريات', home: 'Organisateurs maison — منظمات منزلية', office: 'Organisateurs bureau — منظمات مكتبية', packs: 'Packs — باقات' };
+const photoJobs = new WeakMap();
+const imagePath = image => image.startsWith('assets/') ? '/' + image : image;
 const labels = { brand: 'Nom du site', city: 'Localisation', phone: 'Téléphone et WhatsApp (format international)', instagram: 'Identifiant Instagram', serviceEn: 'Service en anglais', serviceAr1: 'Service arabe, ligne 1', serviceAr2: 'Service arabe, ligne 2' };
 const loginView = document.querySelector('#login-view');
 const loginForm = document.querySelector('#login-form');
@@ -38,9 +40,6 @@ async function api(path, method = 'GET', data) {
 }
 
 function clearContent() {
-  for (const input of content.querySelectorAll('[data-preview-url]')) {
-    URL.revokeObjectURL(input.dataset.previewUrl);
-  }
   content.replaceChildren();
 }
 
@@ -104,12 +103,18 @@ function productForm(product) {
   return `<form class="admin-form" data-product="${product.id ?? ''}">
     ${field('name', 'Nom', 'required maxlength="100"')}
     <label>Catégorie<select name="type">${options(categories, product.type)}</select></label>
-    ${field('price', 'Prix indicatif en DH', 'type="number" min="0" max="100000" step="1" placeholder="Sur demande"')}
+    ${field('marketPrice', 'Prix du marché en DH (facultatif)', 'type="number" min="0" max="100000" step=".01"')}
+    ${field('price', 'Prix actuel en DH', 'type="number" min="0" max="100000" step=".01" placeholder="Sur demande"')}
+    ${product.images?.length ? `<fieldset class="full admin-gallery">
+      <legend>Photos à conserver</legend>
+      ${product.images.map((image, index) => `<label><img src="${escapeHTML(imagePath(image))}" alt="" width="68" height="68"><span><input type="checkbox" name="keepImages" value="${escapeHTML(image)}" checked> Photo ${index + 1}</span></label>`).join('')}
+    </fieldset>` : ''}
     <label class="full admin-photo-field">
-      ${product.id ? 'Remplacer la photo' : 'Photo du produit'}
-      <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" ${product.id ? '' : 'required'}>
-      <small>JPEG, PNG ou WebP, jusqu’à 20 Mo.</small>
-      <img class="admin-photo-preview" alt="Aperçu de la photo" hidden>
+      ${product.id ? 'Ajouter des photos' : 'Photos du produit'}
+      <input name="photo" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple ${product.id ? '' : 'required'}>
+      <small>Jusqu’à 6 photos par produit, 20 Mo par fichier. HEIC et TIFF acceptés.</small>
+      <span class="admin-photo-status" role="status"></span>
+      <span class="admin-gallery admin-gallery-preview"></span>
     </label>
     ${field('details', 'Dimensions ou détails', 'maxlength="160"')}
     ${field('alt', 'Texte alternatif de la photo', 'maxlength="160"')}
@@ -125,8 +130,8 @@ function productForm(product) {
 function renderProducts(data) {
   content.innerHTML = `<details class="admin-panel"><summary>Ajouter un produit</summary>${productForm({ active: true })}</details>
     <ul class="admin-list">${data.products.map(product => `<li class="admin-panel"><details><summary class="admin-product-summary">
-      <img src="${escapeHTML(product.image.startsWith('assets/') ? '/' + product.image : product.image)}" alt="" loading="lazy" width="64" height="64">
-      <span><strong>${escapeHTML(product.name)}</strong><small>${product.price == null ? 'Sur demande' : product.price + ' DH'} · ${product.active ? 'Visible' : 'Masqué'}</small></span>
+      <img src="${escapeHTML(imagePath(product.image))}" alt="" loading="lazy" width="64" height="64">
+      <span><strong>${escapeHTML(product.name)}</strong><small>${product.marketPrice == null ? '' : `<del>${product.marketPrice} DH</del> `}${product.price == null ? 'Sur demande' : product.price + ' DH'} · ${product.active ? 'Visible' : 'Masqué'}</small></span>
     </summary>${productForm(product)}</details></li>`).join('')}</ul>`;
 }
 
@@ -191,58 +196,99 @@ content.addEventListener('click', event => {
   requestPage += Number(button.dataset.page);
   showView('requests');
 });
-content.addEventListener('change', event => {
+content.addEventListener('change', async event => {
   const input = event.target;
   if (!input.matches('input[name="photo"]')) return;
-  const preview = input.parentElement.querySelector('.admin-photo-preview');
-  if (input.dataset.previewUrl) URL.revokeObjectURL(input.dataset.previewUrl);
-  delete input.dataset.previewUrl;
-  preview.removeAttribute('src');
-  preview.hidden = true;
-  const file = input.files[0];
-  if (!file) {
-    input.setCustomValidity('');
+  const preview = input.parentElement.querySelector('.admin-gallery-preview');
+  const status = input.parentElement.querySelector('.admin-photo-status');
+  const files = [...input.files];
+  preview.replaceChildren();
+  input.setCustomValidity('');
+  if (!files.length) {
+    photoJobs.delete(input);
+    status.textContent = '';
     return;
   }
-  const error = photoError(file);
-  input.setCustomValidity(error);
-  if (error) {
-    input.reportValidity();
-    return;
+  status.textContent = 'Préparation des photos…';
+  const job = encodePhotos(files);
+  photoJobs.set(input, job);
+  try {
+    const photos = await job;
+    if (photoJobs.get(input) !== job || !input.isConnected) return;
+    for (const [index, photo] of photos.entries()) {
+      const image = document.createElement('img');
+      image.src = 'data:image/webp;base64,' + photo;
+      image.alt = `Aperçu de la photo ${index + 1}`;
+      image.width = image.height = 68;
+      preview.append(image);
+    }
+    status.textContent = '';
+  } catch (error) {
+    if (photoJobs.get(input) !== job || !input.isConnected) return;
+    input.setCustomValidity(error.message);
+    status.textContent = error.message;
   }
-  input.dataset.previewUrl = URL.createObjectURL(file);
-  preview.src = input.dataset.previewUrl;
-  preview.hidden = false;
 });
 
-function photoError(file) {
-  if (file.size > 20 * 1024 * 1024) return 'Choisissez une photo de moins de 20 Mo.';
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Choisissez une photo JPEG, PNG ou WebP.';
-  return '';
+async function decodeImage(file, url) {
+  const image = new Image();
+  image.src = url;
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
+      const { heicTo } = await import('/admin/vendor/heic-to.js');
+      return heicTo({ blob: file, type: 'bitmap' });
+    }
+    if (/tiff?/i.test(file.type) || /\.tiff?$/i.test(file.name)) {
+      const { default: tiff } = await import('/admin/vendor/tiff.js');
+      const buffer = await file.arrayBuffer();
+      const [page] = tiff.decode(buffer);
+      const width = page?.t256?.[0];
+      const height = page?.t257?.[0];
+      if (!width || !height || width * height > 50_000_000) throw new Error('Dimensions TIFF non prises en charge.');
+      tiff.decodeImage(buffer, page);
+      const rgba = tiff.toRGBA8(page);
+      return createImageBitmap(new ImageData(new Uint8ClampedArray(rgba), width, height));
+    }
+    throw new Error('Format non reconnu.');
+  }
 }
 
 async function encodePhoto(file) {
-  const error = photoError(file);
-  if (error) throw new Error(error);
+  if (file.size > 20 * 1024 * 1024) throw new Error(`${file.name} dépasse 20 Mo.`);
   const url = URL.createObjectURL(file);
+  let image;
   try {
-    const image = new Image();
-    image.src = url;
-    try { await image.decode(); }
-    catch { throw new Error('La photo ne peut pas être lue. Choisissez une autre image.'); }
-    const ratio = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+    try { image = await decodeImage(file, url); }
+    catch { throw new Error(`Impossible de lire « ${file.name} ». Essayez de l’exporter en JPEG ou PNG.`); }
+    const width = image.naturalWidth || image.width;
+    const height = image.naturalHeight || image.height;
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    for (const quality of [.84, .68, .5, .35]) {
-      const result = canvas.toDataURL('image/webp', quality);
-      if (result.startsWith('data:image/webp;base64,') && result.length <= 682_690) return result.split(',')[1];
+    const maxSide = Math.max(width, height);
+    for (const size of [1280, 900]) {
+      const ratio = Math.min(1, size / maxSide);
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      for (const quality of [.84, .68, .5, .35]) {
+        const result = canvas.toDataURL('image/webp', quality);
+        if (result.startsWith('data:image/webp;base64,') && result.length <= 320_023) return result.split(',')[1];
+      }
     }
-    throw new Error('La photo ne peut pas être optimisée. Essayez une image plus petite.');
+    throw new Error(`Impossible d’optimiser « ${file.name} ». Choisissez une image plus petite.`);
   } finally {
+    image?.close?.();
     URL.revokeObjectURL(url);
   }
+}
+
+async function encodePhotos(files) {
+  if (files.length > 6) throw new Error('Sélectionnez six photos au maximum.');
+  const encoded = [];
+  for (const file of files) encoded.push(await encodePhoto(file));
+  return encoded;
 }
 
 content.addEventListener('submit', event => {
@@ -255,10 +301,18 @@ content.addEventListener('submit', event => {
     else if (form.id === 'settings-form') await api('settings', 'PUT', data);
     else {
       data.price = data.price === '' ? null : Number(data.price);
+      data.marketPrice = data.marketPrice === '' ? null : Number(data.marketPrice);
       data.active = form.elements.active.checked;
-      const file = data.photo;
+      if (data.marketPrice !== null && (data.price === null || data.marketPrice <= data.price)) {
+        throw new Error('Le prix du marché doit être supérieur au prix actuel.');
+      }
+      const input = form.elements.photo;
+      const files = [...input.files];
+      data.keepImages = [...form.querySelectorAll('[name="keepImages"]:checked')].map(checkbox => checkbox.value);
       delete data.photo;
-      if (file?.size) data.photo = await encodePhoto(file);
+      if (!data.keepImages.length && !files.length) throw new Error('Choisissez au moins une photo.');
+      if (data.keepImages.length + files.length > 6) throw new Error('Conservez six photos au maximum par produit.');
+      data.photos = await (photoJobs.get(input) || encodePhotos(files));
       const id = form.dataset.product;
       await api(id ? 'products/' + id : 'products', id ? 'PUT' : 'POST', data);
     }

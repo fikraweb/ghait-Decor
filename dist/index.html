@@ -95,9 +95,10 @@
             <summary data-i18n="categories">Catégories</summary>
             <div class="filters" role="group" aria-labelledby="categories-title" hidden>
               <button type="button" data-filter="all" aria-pressed="true" data-i18n="all">Tout</button>
-              <button type="button" data-filter="niches" aria-pressed="false" data-i18n="shelves">Niches et étagères</button>
-              <button type="button" data-filter="salle-de-bain" aria-pressed="false" data-i18n="bath">Salle de bain</button>
-              <button type="button" data-filter="accessoires" aria-pressed="false" data-i18n="accessories">Accessoires</button>
+              <button type="button" data-filter="wall" aria-pressed="false" data-i18n="walls">Décorations murales</button>
+              <button type="button" data-filter="home" aria-pressed="false" data-i18n="homeOrganizers">Organisateurs maison</button>
+              <button type="button" data-filter="office" aria-pressed="false" data-i18n="officeOrganizers">Organisateurs bureau</button>
+              <button type="button" data-filter="packs" aria-pressed="false" data-i18n="packs">Packs</button>
             </div>
             <div class="quote">
               <p data-i18n="projectQuestion">Un projet sur mesure&nbsp;?</p>
@@ -180,8 +181,8 @@
             <p data-i18n="a1">Ajoutez les articles au panier, choisissez les quantités puis indiquez votre nom, téléphone et ville. Le bouton de confirmation prépare le message dans WhatsApp. Vous pouvez le relire avant de l’envoyer.</p>
           </details>
           <details>
-            <summary data-i18n="q2">Que signifie « prix indicatif »&nbsp;?</summary>
-            <p data-i18n="a2">Le prix affiché vous donne un repère. Le prix définitif et la disponibilité sont à confirmer avec Ghaith Decor.</p>
+            <summary data-i18n="q2">Que signifient les deux prix&nbsp;?</summary>
+            <p data-i18n="a2">Le prix barré est le prix du marché. Le prix actuel est celui utilisé pour calculer votre panier.</p>
           </details>
           <details>
             <summary data-i18n="q3">Puis-je demander une autre dimension ou finition&nbsp;?</summary>
@@ -252,7 +253,10 @@
   <dialog id="product-dialog" aria-labelledby="dialog-title">
     <div class="dialog-content">
       <form class="dialog-close" method="dialog"><button class="close" aria-label="Fermer la fiche produit" autofocus>×</button></form>
-      <img id="dialog-photo" alt="">
+      <div class="dialog-media">
+        <img id="dialog-photo" alt="">
+        <div class="gallery-thumbnails" id="dialog-gallery" role="group" hidden></div>
+      </div>
       <div class="dialog-copy">
         <p id="dialog-category"></p>
         <h2 id="dialog-title"></h2>
