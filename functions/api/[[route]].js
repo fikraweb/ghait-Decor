@@ -229,7 +229,7 @@ async function handle({ request, env, waitUntil }) {
         return json({ error: 'Un article a changé. Rechargez le catalogue.' }, 409);
       }
       variants.add(variant);
-      items.push({ id: product.id, name: product.name, price: product.price, quantity, color });
+      items.push({ id: product.id, name: product.name, price: product.price, quantity, color, image: product.image });
     }
     await db.prepare('INSERT OR IGNORE INTO requests (id,data) VALUES (?,?)')
       .bind(id, JSON.stringify({ name, phone, city, items })).run();
@@ -271,8 +271,46 @@ async function handle({ request, env, waitUntil }) {
   }
   if (pathname === '/api/admin/requests' && method === 'GET') {
     const page = Math.max(0, Math.min(10000, Math.trunc(Number(searchParams.get('page')) || 0)));
-    const { results } = await db.prepare('SELECT id,created_at,status,data FROM requests ORDER BY created_at DESC,id LIMIT 31 OFFSET ?').bind(page * 30).all();
-    return json({ requests: results.slice(0, 30).map(row => ({ ...JSON.parse(row.data), id: row.id, status: row.status, createdAt: row.created_at })), next: results.length > 30 });
+    const status = searchParams.get('status');
+    const query = clean(searchParams.get('q'), 100);
+    const conditions = [];
+    const params = [];
+    if (statuses.includes(status)) {
+      conditions.push('status = ?');
+      params.push(status);
+    }
+    if (query) {
+      const phone = /^[+0-9 ().-]+$/.test(query) ? query.replace(/[^0-9]/g, '') : '';
+      conditions.push(`(
+        instr(lower(COALESCE(json_extract(data,'$.name'),'')), lower(?)) > 0 OR
+        instr(lower(COALESCE(json_extract(data,'$.city'),'')), lower(?)) > 0 OR
+        instr(lower(id), lower(?)) > 0 OR
+        (? <> '' AND instr(replace(replace(replace(replace(replace(replace(COALESCE(json_extract(data,'$.phone'),''),' ',''),'-',''),'.',''),'(',''),')',''),'+',''), ?) > 0)
+      )`);
+      params.push(query, query, query, phone, phone);
+    }
+    const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+    const { results } = await db.prepare(
+      `SELECT id,created_at,status,data,COUNT(*) OVER() AS total FROM requests${where}
+       ORDER BY created_at DESC,id LIMIT 31 OFFSET ?`
+    ).bind(...params, page * 30).all();
+    const requests = results.slice(0, 30).map(row => ({
+      ...JSON.parse(row.data), id: row.id, status: row.status, createdAt: row.created_at
+    }));
+    const legacyIds = [...new Set(requests.flatMap(request => request.items
+      .filter(line => !line.image && Number.isSafeInteger(line.id)).map(line => line.id)))];
+    const covers = new Map();
+    for (let start = 0; start < legacyIds.length; start += 80) {
+      const ids = legacyIds.slice(start, start + 80);
+      const { results: rows } = await db.prepare(
+        `SELECT id,json_extract(data,'$.image') AS image FROM products WHERE id IN (${ids.map(() => '?').join(',')})`
+      ).bind(...ids).all();
+      for (const row of rows) covers.set(row.id, row.image);
+    }
+    for (const request of requests) {
+      for (const line of request.items) line.image ||= covers.get(line.id) || null;
+    }
+    return json({ requests, total: results[0]?.total ?? 0, next: results.length > 30 });
   }
   const order = /^\/api\/admin\/requests\/([\da-f-]{36})$/i.exec(pathname);
   if (order && method === 'PATCH') {
@@ -330,7 +368,9 @@ async function handle({ request, env, waitUntil }) {
       ? oldImages.filter(image => image.startsWith(imagePrefix) && !keep.includes(image)).map(image => image.slice(imagePrefix.length))
       : imageIds;
     if (obsolete.length) {
-      waitUntil(db.batch(obsolete.map(imageId => db.prepare('DELETE FROM product_images WHERE id=?').bind(imageId))));
+      waitUntil(db.batch(obsolete.map(imageId => db.prepare(`DELETE FROM product_images WHERE id=?
+        AND NOT EXISTS (SELECT 1 FROM requests, json_each(requests.data,'$.items') AS line
+          WHERE json_extract(line.value,'$.image')=?)`).bind(imageId, imagePrefix + imageId))));
     }
     return applied ? json({ ok: true }) : json({ error: 'Ce produit a changé. Rechargez la fiche avant de réessayer.' }, 409);
   }
