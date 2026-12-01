@@ -280,6 +280,18 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
   .catalogue::before, .faq::before { opacity: .75 }
   .services-section::before, .project::before { width: 29%; opacity: .65 }
 }
+.promises { padding-block: clamp(2.4rem, 5vw, 4.5rem); background: #f2e7d5; border-top: 1px solid var(--line) }
+.promises h2 { text-align: center; font-size: clamp(1.9rem, 3.5vw, 3rem); line-height: 1.1; margin-bottom: 1.15rem }
+.promise-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; list-style: none; margin: 0; padding: 0 }
+.promise-list li { display: grid; justify-items: center; align-content: start; gap: .5rem; padding: clamp(.85rem, 2.2vw, 1.45rem); border: 1px solid var(--line); border-radius: .85rem; background: var(--white); text-align: center }
+.promise-list svg { width: 48px; height: 48px; padding: .55rem; border-radius: 50%; background: #f2e3c8; fill: none; stroke: #815522; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+.promise-list h3 { font-size: clamp(1rem, 1.65vw, 1.35rem); line-height: 1.2 }
+.promise-list p { color: var(--muted); font-size: .9rem }
+@media (max-width: 620px) {
+  .promise-list { grid-template-columns: minmax(0, 1fr) }
+  .promise-list li { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: .7rem; row-gap: .18rem; text-align: start }
+  .promise-list svg { grid-row: span 2; width: 44px; height: 44px }
+}
 .contact, .footer { background: #252019; color: #fbf2e2 }
 .contact { position: relative; isolation: isolate; padding-block: clamp(3rem, 6.5vw, 6.5rem); overflow: hidden }
 .contact::before { position: absolute; z-index: -1; inset: 0 0 0 47%; background: linear-gradient(90deg, #252019, #25201978), url("assets/contact-interior.webp") center / cover; content: "" }
@@ -350,7 +362,7 @@ dialog::backdrop { background: #21170fb8 }
   to { opacity: 1; transform: none }
 }
 .dialog-content { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center }
-.dialog-media { align-self: stretch; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; background: #f0e4ce }
+.dialog-media { position: sticky; top: 0; align-self: start; display: grid; grid-template-rows: auto auto; min-width: 0; background: #f0e4ce }
 #dialog-photo { width: 100%; height: min(66dvh, 490px); object-fit: contain; align-self: center }
 .gallery-thumbnails { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; padding: .35rem .55rem .6rem }
 .gallery-thumbnails button { padding: 2px; background: #fffbf1; border: 1px solid #c9b08c; border-radius: .45rem }
@@ -359,7 +371,7 @@ dialog::backdrop { background: #21170fb8 }
 .dialog-copy { min-width: 0; padding: 2.8rem clamp(1.1rem, 3vw, 2rem) 2rem }
 .dialog-copy h2, #cart-title { font-size: clamp(1.65rem, 3.4vw, 2.6rem); line-height: 1.08; letter-spacing: -.04em }
 .dialog-copy #dialog-category { margin: 0 0 .7rem; color: #73501f; font-size: .77rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase }
-#dialog-description { margin-top: .95rem; color: var(--muted); line-height: 1.6 }
+#dialog-description { margin-top: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); line-height: 1.6 }
 #dialog-details { margin-top: .65rem; color: #73501f }
 .dialog-copy .product-price { margin-top: 1.05rem; color: var(--ink); font-size: clamp(1.1rem, 2.2vw, 1.45rem) }
 #dialog-add { width: 100%; margin-top: .9rem; border-radius: .5rem; background: linear-gradient(105deg, #eed18a, #cd963e); color: #271a0b }
@@ -504,6 +516,7 @@ dialog::backdrop { background: #21170fb8 }
   .contact-inner { grid-template-columns: minmax(0, 1fr) }
   .contact::before { display: none }
   .dialog-content { grid-template-columns: 1fr }
+  .dialog-media { position: static }
   #dialog-photo { height: min(37dvh, 315px) }
   .dialog-copy { padding: 1.15rem 1.1rem 1.35rem }
 }

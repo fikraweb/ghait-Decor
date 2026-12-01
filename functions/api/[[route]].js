@@ -92,7 +92,7 @@ function validPrice(value) {
     Math.abs(value * 100 - Math.round(value * 100)) < 0.000001);
 }
 
-function parseProduct(body, images, existing) {
+function parseProduct(body, images, imageDescriptions, existing) {
   const name = clean(body.name, 100);
   const requestedType = clean(body.type, 35);
   const type = legacyCategories[requestedType] || requestedType;
@@ -102,11 +102,11 @@ function parseProduct(body, images, existing) {
       !validPrice(price) || !validPrice(marketPrice) ||
       (marketPrice !== null && (price === null || marketPrice <= price))) return null;
   return {
-    name, type, label: categories[type], image: images[0], images, price, marketPrice,
+    name, type, label: categories[type], image: images[0], images, imageDescriptions, price, marketPrice,
     nameAr: clean(body.nameAr, 100),
-    descriptionAr: clean(body.descriptionAr, 600),
+    descriptionAr: clean(body.descriptionAr, 10_000),
     detailsAr: clean(body.detailsAr, 160),
-    description: clean(body.description, 600),
+    description: clean(body.description, 10_000),
     details: clean(body.details, 160),
     alt: clean(body.alt, 160) || name
   };
@@ -284,7 +284,7 @@ async function handle({ request, env, waitUntil }) {
   if (pathname === '/api/admin/products' && method === 'GET') return json({ products: await products(db) });
   const item = /^\/api\/admin\/products\/(\d+)$/.exec(pathname);
   if ((item && method === 'PUT') || (pathname === '/api/admin/products' && method === 'POST')) {
-    const body = await readBody(request, 4_250_000);
+    const body = await readBody(request, 4_600_000);
     if (!body || typeof body.active !== 'boolean') return json({ error: 'Vérifiez les informations du produit.' }, 400);
     const id = item ? Number(item[1]) : null;
     const row = item ? await db.prepare('SELECT data,active FROM products WHERE id=?').bind(id).first() : null;
@@ -301,7 +301,16 @@ async function handle({ request, env, waitUntil }) {
     if (bytes.some(photo => !photo)) return json({ error: 'Une image WebP est invalide ou trop volumineuse.' }, 400);
     const imageIds = bytes.map(() => crypto.randomUUID());
     const images = [...keep, ...imageIds.map(imageId => imagePrefix + imageId)];
-    const product = parseProduct(body, images, existing);
+    const descriptions = body.imageDescriptions;
+    if (descriptions !== undefined && (!Array.isArray(descriptions) || descriptions.length !== images.length ||
+        descriptions.some(entry => !entry || typeof entry.fr !== 'string' || typeof entry.ar !== 'string'))) {
+      return json({ error: 'Vérifiez les descriptions de la galerie.' }, 400);
+    }
+    const imageDescriptions = images.map((image, index) => {
+      const entry = descriptions?.[index] ?? existing?.imageDescriptions?.[oldImages.indexOf(image)];
+      return { fr: clean(entry?.fr, 6000), ar: clean(entry?.ar, 6000) };
+    });
+    const product = parseProduct(body, images, imageDescriptions, existing);
     if (!product) return json({ error: 'Vérifiez le nom, la catégorie et les prix. Le prix du marché doit dépasser le prix actuel.' }, 400);
     const data = JSON.stringify(product);
     const active = Number(body.active);

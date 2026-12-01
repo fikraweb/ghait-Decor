@@ -98,6 +98,13 @@ function renderRequests(data) {
     <button type="button" class="button outline" data-page="1" ${data.next ? '' : 'disabled'}>Suivant</button></div>`;
 }
 
+function imageDescriptionFields(description = {}) {
+  return `<div class="admin-image-descriptions">
+    <label>Description de cette photo (FR)<textarea data-photo-fr rows="5" maxlength="6000">${escapeHTML(description.fr)}</textarea></label>
+    <label>Description de cette photo (AR)<textarea data-photo-ar rows="5" maxlength="6000" dir="rtl" lang="ar">${escapeHTML(description.ar)}</textarea></label>
+  </div>`;
+}
+
 function productForm(product) {
   const field = (name, label, attributes = '') => `<label>${label}<input name="${name}" value="${escapeHTML(product[name])}" ${attributes}></label>`;
   return `<form class="admin-form" data-product="${product.id ?? ''}">
@@ -107,21 +114,25 @@ function productForm(product) {
     ${field('price', 'Prix actuel en DH', 'type="number" min="0" max="100000" step=".01" placeholder="Sur demande"')}
     ${product.images?.length ? `<fieldset class="full admin-gallery">
       <legend>Photos à conserver</legend>
-      ${product.images.map((image, index) => `<label><img src="${escapeHTML(imagePath(image))}" alt="" width="68" height="68"><span><input type="checkbox" name="keepImages" value="${escapeHTML(image)}" checked> Photo ${index + 1}</span></label>`).join('')}
+      ${product.images.map((image, index) => `<div class="admin-image-entry" data-gallery-entry>
+        <label class="admin-image-label"><img src="${escapeHTML(imagePath(image))}" alt="" width="68" height="68"><span><input type="checkbox" name="keepImages" value="${escapeHTML(image)}" checked> Photo ${index + 1}</span></label>
+        ${imageDescriptionFields(product.imageDescriptions?.[index])}
+      </div>`).join('')}
     </fieldset>` : ''}
-    <label class="full admin-photo-field">
-      ${product.id ? 'Ajouter des photos' : 'Photos du produit'}
-      <input name="photo" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple ${product.id ? '' : 'required'}>
+    <div class="full admin-photo-field">
+      <label>${product.id ? 'Ajouter des photos' : 'Photos du produit'}
+        <input name="photo" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple ${product.id ? '' : 'required'}>
+      </label>
       <small>Jusqu’à 6 photos par produit, 20 Mo par fichier. HEIC et TIFF acceptés.</small>
-      <span class="admin-photo-status" role="status"></span>
-      <span class="admin-gallery admin-gallery-preview"></span>
-    </label>
+      <p class="admin-photo-status" role="status"></p>
+      <div class="admin-gallery admin-gallery-preview"></div>
+    </div>
     ${field('details', 'Dimensions ou détails', 'maxlength="160"')}
     ${field('alt', 'Texte alternatif de la photo', 'maxlength="160"')}
     ${field('nameAr', 'Nom en arabe (facultatif)', 'maxlength="100" dir="rtl" lang="ar"')}
     ${field('detailsAr', 'Détails en arabe (facultatif)', 'maxlength="160" dir="rtl" lang="ar"')}
-    <label class="full">Description en arabe (facultatif)<textarea name="descriptionAr" rows="3" maxlength="600" dir="rtl" lang="ar">${escapeHTML(product.descriptionAr)}</textarea></label>
-    <label class="full">Description<textarea name="description" rows="3" maxlength="600">${escapeHTML(product.description)}</textarea></label>
+    <label class="full">Description générale en arabe (facultatif)<textarea name="descriptionAr" rows="9" maxlength="10000" dir="rtl" lang="ar">${escapeHTML(product.descriptionAr)}</textarea></label>
+    <label class="full">Description générale<textarea name="description" rows="9" maxlength="10000">${escapeHTML(product.description)}</textarea></label>
     <label class="full checkbox"><input type="checkbox" name="active" ${product.active ? 'checked' : ''}> Visible dans le catalogue</label>
     <button class="button primary" type="submit">${product.id ? 'Enregistrer' : 'Ajouter le produit'}</button>
   </form>`;
@@ -199,8 +210,9 @@ content.addEventListener('click', event => {
 content.addEventListener('change', async event => {
   const input = event.target;
   if (!input.matches('input[name="photo"]')) return;
-  const preview = input.parentElement.querySelector('.admin-gallery-preview');
-  const status = input.parentElement.querySelector('.admin-photo-status');
+  const field = input.closest('.admin-photo-field');
+  const preview = field.querySelector('.admin-gallery-preview');
+  const status = field.querySelector('.admin-photo-status');
   const files = [...input.files];
   preview.replaceChildren();
   input.setCustomValidity('');
@@ -209,18 +221,22 @@ content.addEventListener('change', async event => {
     status.textContent = '';
     return;
   }
+  if (files.length <= 6) {
+    preview.innerHTML = files.map((_, index) => `<div class="admin-image-entry" data-gallery-entry>
+      <div class="admin-image-label"><img alt="Aperçu de la photo ${index + 1}" width="68" height="68" hidden><strong>Nouvelle photo ${index + 1}</strong></div>
+      ${imageDescriptionFields()}
+    </div>`).join('');
+  }
   status.textContent = 'Préparation des photos…';
   const job = encodePhotos(files);
   photoJobs.set(input, job);
   try {
     const photos = await job;
     if (photoJobs.get(input) !== job || !input.isConnected) return;
+    const previews = preview.querySelectorAll('img');
     for (const [index, photo] of photos.entries()) {
-      const image = document.createElement('img');
-      image.src = 'data:image/webp;base64,' + photo;
-      image.alt = `Aperçu de la photo ${index + 1}`;
-      image.width = image.height = 68;
-      preview.append(image);
+      previews[index].src = 'data:image/webp;base64,' + photo;
+      previews[index].hidden = false;
     }
     status.textContent = '';
   } catch (error) {
@@ -308,7 +324,14 @@ content.addEventListener('submit', event => {
       }
       const input = form.elements.photo;
       const files = [...input.files];
-      data.keepImages = [...form.querySelectorAll('[name="keepImages"]:checked')].map(checkbox => checkbox.value);
+      const kept = [...form.querySelectorAll('[name="keepImages"]:checked')];
+      const keptEntries = kept.map(checkbox => checkbox.closest('[data-gallery-entry]'));
+      const newEntries = [...form.querySelectorAll('.admin-gallery-preview [data-gallery-entry]')];
+      data.keepImages = kept.map(checkbox => checkbox.value);
+      data.imageDescriptions = [...keptEntries, ...newEntries].map(entry => ({
+        fr: entry.querySelector('[data-photo-fr]').value,
+        ar: entry.querySelector('[data-photo-ar]').value
+      }));
       delete data.photo;
       if (!data.keepImages.length && !files.length) throw new Error('Choisissez au moins une photo.');
       if (data.keepImages.length + files.length > 6) throw new Error('Conservez six photos au maximum par produit.');

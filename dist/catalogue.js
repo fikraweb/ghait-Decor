@@ -362,6 +362,14 @@ async function initializeCatalogue() {
     if (!images[index]) return;
     dialogPhoto.src = images[index];
     dialogPhoto.alt = activeProduct.alt || activeProduct.name;
+    const description = activeProduct.imageDescriptions?.[index];
+    const preferredLanguage = arabic ? 'ar' : 'fr';
+    const otherLanguage = arabic ? 'fr' : 'ar';
+    const language = description?.[preferredLanguage] ? preferredLanguage : description?.[otherLanguage] ? otherLanguage : null;
+    dialogDescription.textContent = language ? description[language] : activeProduct.description || '';
+    dialogDescription.hidden = !dialogDescription.textContent;
+    if (language) dialogDescription.lang = language;
+    else dialogDescription.removeAttribute('lang');
     for (const button of dialogGallery.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.imageIndex) === index));
     }
@@ -369,7 +377,10 @@ async function initializeCatalogue() {
 
   dialogGallery.addEventListener('click', event => {
     const button = event.target.closest('[data-image-index]');
-    if (button) setGalleryPhoto(Number(button.dataset.imageIndex));
+    if (button) {
+      setGalleryPhoto(Number(button.dataset.imageIndex));
+      dialog.scrollTop = 0;
+    }
   });
 
   function showProduct(product) {
@@ -384,7 +395,6 @@ async function initializeCatalogue() {
     dialogTitle.textContent = product.name;
     dialogCategory.textContent = product.label;
     dialog.scrollTop = 0;
-    dialogDescription.textContent = product.description;
     dialogPrice.innerHTML = priceMarkup(product);
     dialogColors.innerHTML = colorChoices('dialog-color', selectedColor(product));
     updateAddButton(dialogAdd, product);
